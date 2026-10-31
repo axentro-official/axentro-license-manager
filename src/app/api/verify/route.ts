@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { db } from '@/lib/db'
+import { db, dbReady } from '@/lib/db'
 import { normalizeKey, timeLeftParts, runMaintenance, addLog } from '@/lib/lm'
 import { rateLimit, sweepIfNeeded, clientIp } from '@/lib/rate-limit'
 import { lookupGeo, parseUserAgent, safeField } from '@/lib/device'
@@ -55,7 +55,8 @@ async function handleVerify(
     )
   }
 
-  // تحويل المنتهية تلقائيًا (صيانة خفيفة)
+  // التأكد من وجود الجداول ثم صيانة خفيفة
+  await dbReady()
   await runMaintenance()
 
   const license = await db.license.findUnique({

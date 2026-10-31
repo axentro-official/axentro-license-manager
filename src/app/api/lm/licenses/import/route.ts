@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { db } from '@/lib/db'
+import { db, dbReady } from '@/lib/db'
 import { isLmAuthed } from '@/lib/lm-session'
 import {
   generateLicenseKey,
@@ -65,6 +65,7 @@ function normalizeStatus(s: string): string {
 }
 
 export async function POST(req: NextRequest) {
+  await dbReady()
   if (!(await isLmAuthed())) return NextResponse.json({ error: 'غير مصرح' }, { status: 401 })
   try {
     const body = await req.json().catch(() => ({}))

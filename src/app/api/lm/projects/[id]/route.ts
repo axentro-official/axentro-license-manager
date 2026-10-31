@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { db } from '@/lib/db'
+import { db, dbReady } from '@/lib/db'
 import { isLmAuthed } from '@/lib/lm-session'
 
 // ============================================================
@@ -11,6 +11,7 @@ import { isLmAuthed } from '@/lib/lm-session'
 type Ctx = { params: Promise<{ id: string }> }
 
 export async function PATCH(req: NextRequest, ctx: Ctx) {
+  await dbReady()
   if (!(await isLmAuthed())) return NextResponse.json({ error: 'غير مصرح' }, { status: 401 })
   try {
     const { id } = await ctx.params
@@ -35,6 +36,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
 }
 
 export async function DELETE(_req: NextRequest, ctx: Ctx) {
+  await dbReady()
   if (!(await isLmAuthed())) return NextResponse.json({ error: 'غير مصرح' }, { status: 401 })
   try {
     const { id } = await ctx.params

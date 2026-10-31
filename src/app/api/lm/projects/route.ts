@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { db } from '@/lib/db'
+import { db, dbReady } from '@/lib/db'
 import { isLmAuthed } from '@/lib/lm-session'
 
 // ============================================================
@@ -9,6 +9,7 @@ import { isLmAuthed } from '@/lib/lm-session'
 // ============================================================
 
 export async function GET() {
+  await dbReady()
   if (!(await isLmAuthed())) return NextResponse.json({ error: 'غير مصرح' }, { status: 401 })
   try {
     const projects = await db.project.findMany({
@@ -37,6 +38,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  await dbReady()
   if (!(await isLmAuthed())) return NextResponse.json({ error: 'غير مصرح' }, { status: 401 })
   try {
     const body = await req.json().catch(() => ({}))

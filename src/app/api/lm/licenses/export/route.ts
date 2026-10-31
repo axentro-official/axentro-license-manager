@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { db } from '@/lib/db'
+import { db, dbReady } from '@/lib/db'
 import { isLmAuthed } from '@/lib/lm-session'
 import { durationLabel } from '@/lib/lm'
 
@@ -13,6 +13,7 @@ function csvCell(v: string | number | null | undefined): string {
 }
 
 export async function GET() {
+  await dbReady()
   if (!(await isLmAuthed())) return NextResponse.json({ error: 'غير مصرح' }, { status: 401 })
   try {
     const rows = await db.license.findMany({

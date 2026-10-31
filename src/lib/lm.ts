@@ -1,5 +1,5 @@
 import crypto from 'node:crypto'
-import { db } from '@/lib/db'
+import { db, dbReady } from '@/lib/db'
 
 // إعادة تصدير الأدوات الخالصة (مشتركة مع الكلاينت)
 export {
@@ -85,6 +85,7 @@ export function normalizeKey(key: string): string {
 
 // ---------- الإعدادات (سجل واحد) ----------
 export async function getLmSetting() {
+  await dbReady()
   let s = await db.adminSetting.findUnique({ where: { id: 'app' } })
   if (!s) {
     // كلمة المرور الافتراضية الموروثة من نظام Google Sheets القديم
