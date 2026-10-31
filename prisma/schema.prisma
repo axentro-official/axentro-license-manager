@@ -1,0 +1,198 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// نظام إدارة الطوابير والحجز اللحظي الذكي
+// Smart Queue Management & Instant Booking Platform
+// ============================================================
+
+// المنشأة: عيادة / مختبر / مكتب خدمة
+model Tenant {
+  id            String    @id @default(cuid())
+  name          String
+  code          String    @unique // كود دخول لوحة التحكم
+  category      String    @default("clinic") // clinic | lab | office | other
+  phone         String?
+  address       String?
+  status        String    @default("active") // active | suspended
+  plan          String    @default("trial") // trial | basic | pro | enterprise
+  planExpiresAt DateTime?
+  alertMinutes  Int       @default(15) // التنبيه الذكي قبل دور العميل
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  services     Service[]
+  counters     Counter[]
+  tickets      Ticket[]
+  licenseCodes LicenseCode[]
+}
+
+// الخدمة: استشارة / تحليل / معاملة ...
+model Service {
+  id         String   @id @default(cuid())
+  tenantId   String
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name       String
+  prefix     String   @default("A") // بادئة رقم التذكرة
+  avgMinutes Int      @default(10) // متوسط وقت الخدمة المُقدر (دقائق)
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  tickets  Ticket[]
+  counters Counter[]
+}
+
+// نافذة الخدمة / غرفة الكشف (مَن يَستدعي التذاكر)
+model Counter {
+  id              String   @id @default(cuid())
+  tenantId        String
+  tenant          Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  serviceId       String? // مرتبطة بخدمة محددة أو عامة
+  service         Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  name            String
+  currentTicketId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  tickets Ticket[]
+}
+
+// التذكرة الرقمية الحية
+model Ticket {
+  id            String    @id @default(cuid())
+  tenantId      String
+  tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  serviceId     String
+  service       Service   @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  counterId     String?
+  counter       Counter?  @relation(fields: [counterId], references: [id], onDelete: SetNull)
+  number        Int // رقم تسلسلي يومي
+  code          String    @unique // كود العرض مثل A-012
+  customerName  String
+  customerPhone String
+  status        String    @default("waiting") // waiting | called | serving | done | noshow | cancelled
+  source        String    @default("qr") // qr | reception
+  notified      Boolean   @default(false) // هل تم إرسال التنبيه الذكي؟
+  createdAt     DateTime  @default(now()) // لحظة الحجز
+  calledAt      DateTime? // لحظة الاستدعاء
+  startedAt     DateTime? // لحظة بدء الخدمة
+  finishedAt    DateTime? // لحظة الانتهاء
+  estimatedAt   DateTime? // وقت الدخول المتوقع لحظة آخر تحديث
+}
+
+// كود اشتراك شهري (يولّده الأدمن ويستبدله صاحب المنشأة)
+model LicenseCode {
+  id        String    @id @default(cuid())
+  code      String    @unique
+  plan      String    @default("basic") // basic | pro | enterprise
+  days      Int       @default(30)
+  note      String?
+  used      Boolean   @default(false)
+  usedById  String? // tenant id
+  usedBy    Tenant?   @relation(fields: [usedById], references: [id], onDelete: SetNull)
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+// ============================================================
+// AXENTRO License Manager — لوحة إدارة تراخيص كل المشاريع
+// مفتاح موحد باسم Axentro (AX-XXXX-XXXX-XXXX) + قفل بصمة الجهاز
+// ============================================================
+
+// مشروع (برنامج) تابع لمنصة Axentro: زجاجه هوم، نظام الطوابير، إلخ
+model Project {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  description String?
+  createdAt   DateTime  @default(now())
+  licenses    License[]
+}
+
+// ترخيص بمفتاح موحد باسم Axentro — يُقفل على بصمة أول جهاز يفعّله
+model License {
+  id            String       @id @default(cuid())
+  key           String       @unique // AX-XXXX-XXXX-XXXX أو مفتاح قديم مستورد (ZG-...)
+  projectId     String
+  project       Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  clientName    String
+  clientEmail   String?
+  startDate     DateTime     @default(now())
+  durationUnit  String       @default("day") // minutes | hour | day | month | year | lifetime
+  durationValue Int          @default(30)
+  endDate       DateTime? // null = مدى الحياة
+  status        String       @default("Active") // Active | Suspended | Expired
+  notes         String?
+  deviceFp      String? // بصمة الجهاز المقفول عليها
+  deviceBoundAt DateTime?
+  lastDevice    String? // آخر بصمة حاولت التحقق
+  lastVerifyAt  DateTime?
+  activations   Int          @default(0)
+  // ----- لقطة آخر جهاز تحقق (تظهر حرفيًا داخل اللوحة) -----
+  deviceIp      String?
+  deviceCountry String?
+  deviceCity    String?
+  deviceOs      String?
+  deviceBrowser String?
+  deviceType    String? // كمبيوتر | موبايل | تابلت
+  deviceScreen  String?
+  deviceTz      String?
+  deviceLang    String?
+  logs          LicenseLog[]
+  verifyEvents  VerifyEvent[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([projectId])
+  @@index([status])
+}
+
+// سجل نشاط الترخيص (تدقيق كامل)
+model LicenseLog {
+  id        String   @id @default(cuid())
+  licenseId String?
+  license   License? @relation(fields: [licenseId], references: [id], onDelete: Cascade)
+  action    String // created | renewed | suspended | activated | expired | device_bound | device_denied | device_reset | verified | imported | edited
+  detail    String?
+  createdAt DateTime @default(now())
+
+  @@index([licenseId])
+  @@index([createdAt])
+}
+
+// سجل كل عملية تحقق — IP والموقع ونوع الجهاز والنظام حرفيًا
+model VerifyEvent {
+  id         String   @id @default(cuid())
+  licenseId  String
+  license    License  @relation(fields: [licenseId], references: [id], onDelete: Cascade)
+  result     String // active | locked | suspended | expired
+  ip         String?
+  country    String?
+  city       String?
+  os         String?
+  browser    String?
+  deviceType String?
+  screen     String?
+  tz         String?
+  lang       String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([licenseId, createdAt])
+}
+
+// إعدادات لوحة التراخيص (سجل واحد id=app)
+model AdminSetting {
+  id           String   @id @default("app")
+  passwordHash String // scrypt:salt:hash
+  alertPercent Int      @default(20) // نسبة التنبيه قبل الانتهاء من المدة
+  adminEmail   String   @default("axentroofficial@gmail.com")
+  brandLink    String   @default("https://axentro.site/links.html")
+  updatedAt    DateTime @updatedAt
+}
