@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db, dbReady } from '@/lib/db'
-import { normalizeKey, timeLeftParts, runMaintenance, addLog } from '@/lib/lm'
+import { normalizeKey, timeLeftParts, runMaintenance, addLog, verifyPassword, getLmSetting } from '@/lib/lm'
 import { rateLimit, sweepIfNeeded, clientIp } from '@/lib/rate-limit'
 import { lookupGeo, parseUserAgent, safeField } from '@/lib/device'
 import type { Prisma } from '@prisma/client'
@@ -166,6 +166,8 @@ async function handleVerify(
   }
 
   // ---------- الحالة والمدة المتبقية ----------
+  const endsIso = license.endDate ? license.endDate.toISOString() : null
+
   if (license.durationUnit === 'lifetime' || !license.endDate) {
     return NextResponse.json(
       {
@@ -176,6 +178,7 @@ async function handleVerify(
         days_left: -1,
         hours_left: 0,
         minutes_left: 0,
+        ends: null,
         expires_at: null,
         server_time: serverTime,
       },
@@ -202,6 +205,7 @@ async function handleVerify(
         days_left: 0,
         hours_left: 0,
         minutes_left: 0,
+        ends: endsIso,
         expires_at: license.endDate.toISOString(),
         server_time: serverTime,
       },
@@ -218,6 +222,7 @@ async function handleVerify(
       days_left: left.days,
       hours_left: left.hours,
       minutes_left: left.minutes,
+      ends: endsIso,
       expires_at: license.endDate.toISOString(),
       server_time: serverTime,
     },
@@ -265,6 +270,25 @@ export async function POST(req: NextRequest) {
       )
     }
     const body = await req.json().catch(() => ({}))
+
+    // ---------- توافق مع البرامج القديمة: فحص باسورد الأدمن (زر الطوارئ) ----------
+    // نفس doPost verifyAdmin في Apps Script — بحد أقصى 10 محاولات/دقيقة لكل IP
+    if (body && String(body.action ?? '') === 'verifyAdmin') {
+      const rlAdmin = rateLimit(`verify-admin:${ip}`, 10, 60000)
+      if (!rlAdmin.ok) {
+        return NextResponse.json({ valid: false }, { status: 429, headers: { ...CORS, 'Retry-After': String(rlAdmin.retryAfterSec) } })
+      }
+      try {
+        await dbReady()
+        const setting = await getLmSetting()
+        const ok = await verifyPassword(String(body.password ?? ''), setting.passwordHash)
+        return NextResponse.json({ valid: ok }, { headers: CORS })
+      } catch (e) {
+        console.error('[verify] verifyAdmin failed:', e)
+        return NextResponse.json({ valid: false }, { headers: CORS })
+      }
+    }
+
     return await handleVerify(
       String(body?.key ?? ''),
       String(body?.fp ?? ''),
