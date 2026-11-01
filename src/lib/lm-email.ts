@@ -111,6 +111,12 @@ function qrSrc(): string {
   return QR_EMAIL_URL
 }
 
+// ---------- روابط أكسنترو الرسمية الثابتة في كل الإيميلات ----------
+// زر الإيميل (زيارة الموقع / تواصل مع الإدارة / تواصل للتجديد) ← الموقع الرئيسي
+// صورة الـ QR ← صفحة اللينكات زي ما هي (الصورة نفسها مصمّمة على الرابط ده)
+const AXENTRO_SITE_URL = 'https://axentro.site/'
+const AXENTRO_LINKS_URL = 'https://axentro.site/links.html'
+
 // ---------- أنواع القالب ----------
 export type EmailKind = 'new' | 'lifetime' | 'renewed' | 'warning' | 'expired'
 
@@ -124,6 +130,7 @@ export function renderEmailHtml(data: {
   footerMessage: string
   buttonText: string
   buttonLink: string
+  qrLink: string
   qrSrc: string
 }): string {
   const isWarn = data.kind === 'warning'
@@ -170,7 +177,7 @@ export function renderEmailHtml(data: {
     <tr><td style="background:#0a0a0a;padding:26px;text-align:center">
       <p style="font-size:11px;color:#666;margin:0;direction:ltr">© ${new Date().getFullYear()} Axentro – All Rights Reserved</p>
       <p style="font-size:11px;color:#666;margin:4px 0 14px;direction:ltr">Powered by Axentro System</p>
-      <a href="${data.buttonLink}" target="_blank"><img src="${data.qrSrc}" width="80" height="80" alt="QR" style="border:2px solid #fff;padding:4px;background:#fff;display:block;margin:0 auto"></a>
+      <a href="${data.qrLink}" target="_blank"><img src="${data.qrSrc}" width="80" height="80" alt="QR" style="border:2px solid #fff;padding:4px;background:#fff;display:block;margin:0 auto"></a>
       <p style="font-size:9.5px;color:#666;margin:8px 0 0;font-weight:700;letter-spacing:1px;direction:ltr">Scan Me &gt; Click On Me</p>
     </td></tr>
   </table>
@@ -288,8 +295,10 @@ export async function sendLicenseEmail(
   const setting = await getLmSetting()
   const project = l.project.name
   const unitAr = UNIT_LABELS[opts.addedUnit ?? l.durationUnit] ?? (opts.addedUnit ?? l.durationUnit)
-  const brandLink = setting.brandLink || 'https://axentro.site/links.html'
   const qr = qrSrc()
+  // الزر ← الموقع الرئيسي | الـ QR ← صفحة اللينكات (روابط رسمية ثابتة)
+  const buttonLink = AXENTRO_SITE_URL
+  const qrLink = AXENTRO_LINKS_URL
 
   let subject: string
   let tpl: Parameters<typeof renderEmailHtml>[0]
@@ -311,7 +320,8 @@ export async function sendLicenseEmail(
       footerMessage:
         'المفتاح يعمل على جهاز واحد فقط. هذا الاشتراك ساري المفعول حتى تاريخ الانتهاء.',
       buttonText: 'تواصل مع الإدارة',
-      buttonLink: brandLink,
+      buttonLink,
+      qrLink,
       qrSrc: qr,
     }
   } else if (kind === 'lifetime') {
@@ -328,7 +338,8 @@ export async function sendLicenseEmail(
       ],
       footerMessage: 'هذا الترخيص مفعّل بشكل دائم ولا يحتاج إلى تجديد.',
       buttonText: 'زيارة الموقع',
-      buttonLink: brandLink,
+      buttonLink,
+      qrLink,
       qrSrc: qr,
     }
   } else if (kind === 'renewed') {
@@ -346,7 +357,8 @@ export async function sendLicenseEmail(
       ],
       footerMessage: 'شكراً لثقتكم المستمرة في Axentro.',
       buttonText: 'تواصل مع الإدارة',
-      buttonLink: brandLink,
+      buttonLink,
+      qrLink,
       qrSrc: qr,
     }
   } else if (kind === 'warning') {
@@ -366,7 +378,8 @@ export async function sendLicenseEmail(
       ],
       footerMessage: 'يرجى التواصل معنا لتجديد الاشتراك.',
       buttonText: 'تواصل للتجديد',
-      buttonLink: brandLink,
+      buttonLink,
+      qrLink,
       qrSrc: qr,
     }
   } else {
@@ -382,7 +395,8 @@ export async function sendLicenseEmail(
       ],
       footerMessage: 'يُرجى التواصل معنا لتجديد الاشتراك.',
       buttonText: 'تواصل للتجديد',
-      buttonLink: brandLink,
+      buttonLink,
+      qrLink,
       qrSrc: qr,
     }
   }
@@ -402,7 +416,6 @@ export async function sendLicenseEmail(
 export async function sendTestEmail(): Promise<EmailSendResult> {
   await dbReady()
   const setting = await getLmSetting()
-  const brandLink = setting.brandLink || 'https://axentro.site/links.html'
   const html = renderEmailHtml({
     kind: 'new',
     projectName: 'اختبار البريد',
@@ -416,7 +429,8 @@ export async function sendTestEmail(): Promise<EmailSendResult> {
     ],
     footerMessage: 'لو وصلتك الرسالة دي يبقى نظام الإيميلات جاهز يعمل بنفس طريقة الشيت القديم.',
     buttonText: 'زيارة الموقع',
-    buttonLink: brandLink,
+    buttonLink: AXENTRO_SITE_URL,
+    qrLink: AXENTRO_LINKS_URL,
     qrSrc: qrSrc(),
   })
   return deliver({

@@ -223,15 +223,15 @@ export default function SettingsSection({
               </p>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs">رابط البراند (زر + QR في الإيميل)</Label>
+              <Label className="text-xs">روابط الإيميلات (رسمية ثابتة)</Label>
               <Input
                 dir="ltr"
-                className="bg-neutral-950 border-neutral-800 text-left"
-                value={brandLink}
-                onChange={(e) => setBrandLink(e.target.value)}
+                className="bg-neutral-950 border-neutral-800 text-left opacity-60"
+                value="https://axentro.site/"
+                readOnly
               />
               <p className="text-[10px] leading-4 text-neutral-400">
-                الـ QR اللي في آخر الإيميل بيوصل للرابط ده تلقائيًا
+                زر الإيميل يفتح axentro.site — وصورة الـ QR تفتح axentro.site/links.html (مربوطة بالروابط الرسمية)
               </p>
             </div>
           </div>

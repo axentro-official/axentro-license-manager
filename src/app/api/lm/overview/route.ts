@@ -1,7 +1,7 @@
 import { NextResponse, after } from 'next/server'
 import { db } from '@/lib/db'
 import { isLmAuthed } from '@/lib/lm-session'
-import { getLmSetting, runMaintenance, ensureProjectsSeeded, timeLeftParts, logActionLabel } from '@/lib/lm'
+import { getLmSetting, runMaintenance, timeLeftParts, logActionLabel } from '@/lib/lm'
 import { maybeCheckAlerts } from '@/lib/lm-email'
 
 // ============================================================
@@ -14,7 +14,6 @@ export async function GET() {
   }
 
   try {
-    await ensureProjectsSeeded()
     await runMaintenance()
     const setting = await getLmSetting()
 

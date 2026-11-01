@@ -99,28 +99,9 @@ export function isDefaultPassword(storedHash: string): boolean {
   return verifyPassword('ZG2026@', storedHash)
 }
 
-// ---------- التهيئة الأولى (مشاريع افتراضية) ----------
-export async function ensureProjectsSeeded(): Promise<void> {
-  const count = await db.project.count()
-  if (count > 0) return
-  try {
-    await db.project.createMany({
-      data: [
-        {
-          name: 'زجاجه هوم (ZOGAGA HOME)',
-          description: 'برنامج إدارة الزجاج والأبواب — أول مشروع قديم (تراخيصه القديمة بمفتاح ZG-)',
-        },
-        {
-          name: 'Axentro Queue — نظام الطوابير',
-          description: 'منصة إدارة الطوابير والحجز اللحظي الذكي للعيادات والمختبرات',
-        },
-      ],
-    })
-  } catch (e) {
-    // سباق مع تهيئة متزامنة من خادم آخر — المشاريع أُنشئت بالفعل
-    if (!String(e).includes('Unique constraint')) throw e
-  }
-}
+// ---------- التهيئة الأولى ----------
+// ملحوظة: تم إلغاء زرع المشاريع الافتراضية تلقائيًا — اللوحة تبقى فاضية تمامًا
+// بعد المسح، وصاحبها ينشئ مشاريعه بنفسه من زر «مشروع جديد»
 
 // ---------- الصيانة: تحويل المنتهية تلقائيًا + تنظيف سجل التحققات ----------
 export async function runMaintenance(): Promise<number> {

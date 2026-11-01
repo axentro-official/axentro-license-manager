@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { verifyPassword, getLmSetting, ensureProjectsSeeded, pruneVerifyEvents } from '@/lib/lm'
+import { verifyPassword, getLmSetting, pruneVerifyEvents } from '@/lib/lm'
 import { setLmSession, clearLmSession, isLmAuthed } from '@/lib/lm-session'
 import { rateLimit, resetRateLimit, sweepIfNeeded, clientIp } from '@/lib/rate-limit'
 
@@ -47,7 +47,6 @@ export async function POST(req: NextRequest) {
       // رسالة عامة لا تكشف أي تفاصيل
       return NextResponse.json({ error: 'كلمة المرور غير صحيحة' }, { status: 401 })
     }
-    await ensureProjectsSeeded()
     await setLmSession()
     // نجاح الدخول يصفّر عدّاد المحاولات لهذا الـ IP
     resetRateLimit(`lm-login:${clientIp(req)}`)
