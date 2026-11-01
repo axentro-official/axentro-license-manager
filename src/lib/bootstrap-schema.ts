@@ -263,6 +263,11 @@ let ready: Promise<void> | null = null
 
 /** يضمن وجود كل جداول التطبيق — يُنفَّذ مرة واحدة لكل عملية */
 export function ensureSchema(): Promise<void> {
+  // تشغيل محلي على SQLite (تطوير/تجربة): المخطط يُدار عبر prisma db push
+  // وأوامر Postgres الخاصة (pg_constraint / to_regclass) لا تعمل هنا — نتخطّاها بأمان
+  if (process.env.DATABASE_URL?.startsWith('file:')) {
+    return Promise.resolve()
+  }
   if (!ready) {
     ready = withRetry().catch((e) => {
       ready = null // اسمح بمحاولة جديدة في الطلب التالي عند الفشل

@@ -11,6 +11,7 @@ export {
   timeLeftParts,
   buildCustomerMessage,
 } from '@/lib/lm-messages'
+import { durationLabel, timeLeftParts } from '@/lib/lm-messages'
 import type { LmUnit } from '@/lib/lm-messages'
 export type { LmUnit }
 
@@ -156,5 +157,79 @@ export function logActionLabel(action: string): string {
       return 'تعديل بيانات'
     default:
       return action
+  }
+}
+
+/** تحويل ترخيص قاعدة البيانات إلى الشكل الموحد الذي تتوقعه واجهة اللوحة */
+export function serializeLicense(l: {
+  id: string
+  key: string
+  clientName: string
+  clientEmail: string | null
+  startDate: Date
+  durationUnit: string
+  durationValue: number
+  endDate: Date | null
+  status: string
+  notes: string | null
+  deviceFp: string | null
+  deviceBoundAt: Date | null
+  lastDevice: string | null
+  lastVerifyAt: Date | null
+  activations: number
+  deviceIp: string | null
+  deviceCountry: string | null
+  deviceCity: string | null
+  deviceOs: string | null
+  deviceBrowser: string | null
+  deviceType: string | null
+  deviceScreen: string | null
+  deviceTz: string | null
+  deviceLang: string | null
+  alertSentAt: Date | null
+  project: { id: string; name: string }
+}) {
+  const left = timeLeftParts(l.endDate)
+  const now = new Date()
+  // نافذة التنبيه: المتبقي <= نسبة التنبيه من إجمالي المدة
+  let alertDue = false
+  if (l.status === 'Active' && l.durationUnit !== 'lifetime' && l.endDate) {
+    const span = Math.abs(l.endDate.getTime() - l.startDate.getTime())
+    const remain = l.endDate.getTime() - now.getTime()
+    alertDue = remain > 0 && remain <= (span * 20) / 100
+  }
+  return {
+    id: l.id,
+    key: l.key,
+    clientName: l.clientName,
+    clientEmail: l.clientEmail,
+    projectId: l.project.id,
+    projectName: l.project.name,
+    durationUnit: l.durationUnit,
+    durationValue: l.durationValue,
+    durationText: durationLabel(l.durationUnit, l.durationValue),
+    startDate: l.startDate.toISOString(),
+    endDate: l.endDate?.toISOString() ?? null,
+    status: l.status,
+    notes: l.notes,
+    hasDevice: !!l.deviceFp,
+    deviceBoundAt: l.deviceBoundAt?.toISOString() ?? null,
+    lastDevice: l.lastDevice,
+    lastVerifyAt: l.lastVerifyAt?.toISOString() ?? null,
+    activations: l.activations,
+    deviceIp: l.deviceIp,
+    deviceCountry: l.deviceCountry,
+    deviceCity: l.deviceCity,
+    deviceOs: l.deviceOs,
+    deviceBrowser: l.deviceBrowser,
+    deviceType: l.deviceType,
+    deviceScreen: l.deviceScreen,
+    deviceTz: l.deviceTz,
+    deviceLang: l.deviceLang,
+    alertSentAt: l.alertSentAt?.toISOString() ?? null,
+    daysLeft: l.endDate ? left.days : null,
+    hoursLeft: l.endDate ? left.hours : null,
+    minutesLeft: l.endDate ? left.minutes : null,
+    alertDue,
   }
 }

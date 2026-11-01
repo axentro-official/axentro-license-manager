@@ -2,7 +2,7 @@
 
 // ============================================================
 // لوحة التراخيص — نوافذ الحوار
-// إنشاء ترخيص / تجديد / تفاصيل وسجل
+// إنشاء ترخيص / تجديد / حذف
 // ============================================================
 
 import { useEffect, useMemo, useState } from 'react'
@@ -25,9 +25,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { ScrollArea } from '@/components/ui/scroll-area'
-import { Separator } from '@/components/ui/separator'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -40,25 +37,17 @@ import {
 } from '@/components/ui/alert-dialog'
 import {
   CheckCircle2,
-  Fingerprint,
   KeyRound,
   Loader2,
   Mail,
-  MessageSquareText,
-  MonitorSmartphone,
 } from 'lucide-react'
 import { computeEndDate, durationLabel, LM_UNITS, UNIT_LABELS } from '@/lib/lm-messages'
 import { useToast } from '@/hooks/use-toast'
 import {
-  clientMessage,
   CopyBtn,
-  deviceLine,
   EmailStatusNote,
   fmtDT,
-  fmtRel,
   lmApi,
-  locationLine,
-  shortFp,
   StatusBadge,
   type LmEmailResult,
   type LmLicense,
@@ -605,317 +594,6 @@ export function RenewDialog({
 
 function CalendarIcon() {
   return <span aria-hidden>🔄</span>
-}
-
-// ============================================================
-// تفاصيل الترخيص (Sheet)
-// ============================================================
-export function DetailsSheet({
-  license,
-  open,
-  onOpenChange,
-  onChanged,
-}: {
-  license: LmLicense | null
-  open: boolean
-  onOpenChange: (v: boolean) => void
-  onChanged: () => void
-}) {
-  const { toast } = useToast()
-  const [logs, setLogs] = useState<LmLog[]>([])
-  const [events, setEvents] = useState<LmVerifyEvent[]>([])
-  const [loading, setLoading] = useState(true)
-  // Sheet يُعاد بناؤه لكل ترخيص (key) — فيكفي التهيئة من الخاصية
-  const [msgKind, setMsgKind] = useState<'welcome' | 'warning' | 'expired'>(() =>
-    license ? (license.status === 'Expired' ? 'expired' : license.alertDue ? 'warning' : 'welcome') : 'warning'
-  )
-
-  useEffect(() => {
-    if (open && license) {
-      lmApi<{ logs: LmLog[]; events: LmVerifyEvent[] }>(`/api/lm/licenses/${license.id}`)
-        .then((d) => {
-          setLogs(d.logs)
-          setEvents(d.events ?? [])
-        })
-        .catch(() => {
-          setLogs([])
-          setEvents([])
-        })
-        .finally(() => setLoading(false))
-    }
-  }, [open, license])
-
-  if (!license) return null
-  const message = clientMessage(msgKind, license)
-
-  const resetDevice = async () => {
-    try {
-      await lmApi(`/api/lm/licenses/${license.id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ action: 'resetDevice' }),
-      })
-      toast({ title: 'فُكّ قفل الجهاز — أول جهاز يتحقق بعدها يصبح هو المقفول عليه' })
-      onChanged()
-      onOpenChange(false)
-    } catch (e) {
-      toast({ title: e instanceof Error ? e.message : 'خطأ', variant: 'destructive' })
-    }
-  }
-
-  const markAlerted = async () => {
-    try {
-      await lmApi(`/api/lm/licenses/${license.id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ action: 'markAlerted' }),
-      })
-      toast({ title: 'تم تسجيل إرسال التنبيه' })
-      onChanged()
-    } catch {
-      /* تجاهل */
-    }
-  }
-
-  return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="left" className="w-full sm:max-w-md border-neutral-800 bg-neutral-950 text-neutral-100 p-0 overflow-y-auto nice-scroll">
-        <div className="p-5">
-          <SheetHeader className="p-0 space-y-1">
-            <SheetTitle className="flex items-center gap-2 text-lg">
-              <Fingerprint className="h-5 w-5 text-ax-accent" /> تفاصيل الترخيص
-            </SheetTitle>
-          </SheetHeader>
-
-          <div className="mt-5 space-y-5">
-            {/* المفتاح والحالة */}
-            <div className="rounded-xl border border-ax-accent/30 bg-ax-accent/5 p-4 text-center">
-              <MaskedKey
-                value={license.key}
-                className="text-lg font-black tracking-widest text-ax-accent"
-              />
-              <div className="mt-2 flex items-center justify-center gap-2">
-                <StatusBadge status={license.status} alertDue={license.alertDue} />
-                <CopyBtn value={license.key} size="icon" className="h-7 w-7" />
-              </div>
-            </div>
-
-            {/* بيانات */}
-            <div className="space-y-2 text-sm">
-              <Row label="العميل" value={license.clientName} />
-              <Row label="البريد" value={license.clientEmail ?? '—'} ltr />
-              <Row label="المشروع" value={license.projectName} />
-              <Row label="المدة" value={license.durationText} />
-              <Row label="البداية" value={fmtDT(license.startDate)} />
-              <Row label="الانتهاء" value={license.endDate ? fmtDT(license.endDate) : 'غير محدود ♾️'} />
-              {license.notes ? <Row label="ملاحظات" value={license.notes} /> : null}
-            </div>
-
-            <Separator className="bg-neutral-800" />
-
-            {/* بيانات الجهاز — آخر تحقق (IP والموقع والنظام حرفيًا) */}
-            <div className="rounded-xl border border-neutral-800 bg-neutral-900/60 p-4 space-y-2">
-              <p className="flex items-center gap-2 text-sm font-bold text-neutral-200">
-                <MonitorSmartphone className="h-4 w-4 text-ax-accent" /> بيانات الجهاز (آخر تحقق)
-              </p>
-              {license.hasDevice ? (
-                <>
-                  <div className="grid grid-cols-2 gap-1.5 pt-1">
-                    <MiniStat label="الجهاز" value={license.deviceType ?? '—'} />
-                    <MiniStat label="النظام" value={license.deviceOs ?? '—'} />
-                    <MiniStat label="المتصفح" value={license.deviceBrowser ?? '—'} />
-                    <MiniStat label="الشاشة" value={license.deviceScreen ?? '—'} />
-                    <MiniStat label="IP" value={license.deviceIp ?? '—'} ltr />
-                    <MiniStat label="الموقع" value={locationLine(license) || '—'} />
-                    <MiniStat label="المنطقة الزمنية" value={license.deviceTz ?? '—'} />
-                    <MiniStat label="اللغة" value={license.deviceLang ?? '—'} />
-                  </div>
-                  <p className="text-xs text-neutral-400 pt-1">
-                    مقفول على بصمة:{' '}
-                    <span className="tnum text-neutral-300" dir="ltr">
-                      {shortFp(license.lastDevice ?? '')}
-                    </span>
-                  </p>
-                  <p className="text-[11px] text-neutral-400">
-                    أول تفعيل: {fmtDT(license.deviceBoundAt)} — آخر تحقق: {fmtRel(license.lastVerifyAt)} — عدد
-                    التفعيلات: {license.activations}
-                  </p>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="mt-1 w-full border-red-500/30 text-red-400 hover:bg-red-500/10"
-                    onClick={() => void resetDevice()}
-                  >
-                    إعادة تعيين القفل (نقل لجهاز جديد)
-                  </Button>
-                </>
-              ) : (
-                <p className="text-xs text-neutral-400">
-                  لسه مقفول على أي جهاز — هيقفل تلقائيًا على أول جهاز يتحقق بالمفتاح، وساعتها بيانات الجهاز كاملة
-                  (IP والموقع والنظام) هتظهر هنا.
-                </p>
-              )}
-            </div>
-
-            <Separator className="bg-neutral-800" />
-
-            {/* سجل التحققات — كل محاولة بالـ IP والموقع والجهاز */}
-            <div>
-              <p className="mb-2 text-sm font-bold text-neutral-200">سجل التحققات — IP والموقع والجهاز</p>
-              {loading ? (
-                <p className="text-xs text-neutral-400">جارٍ التحميل…</p>
-              ) : events.length === 0 ? (
-                <p className="text-xs text-neutral-400">
-                  مفيش تحققات لسه — أول ما البرنامج يتحقق هتسجل هنا كل محاولة بكل بياناتها.
-                </p>
-              ) : (
-                <ScrollArea className="max-h-72 rounded-xl border border-neutral-800 bg-neutral-900/40">
-                  <div className="space-y-1.5 p-3">
-                    {events.map((ev) => (
-                      <div key={ev.id} className="space-y-1 rounded-lg bg-neutral-950/70 px-3 py-2">
-                        <div className="flex items-center justify-between gap-2">
-                          <VerifyResultBadge result={ev.result} />
-                          <p className="shrink-0 text-[10px] text-neutral-400">{fmtRel(ev.createdAt)}</p>
-                        </div>
-                        <p className="text-[11px] text-neutral-400">
-                          {ev.deviceType || ev.os || ev.browser
-                            ? [ev.deviceType, ev.os, ev.browser].filter(Boolean).join(' · ')
-                            : 'جهاز غير معروف'}
-                          {ev.screen ? ` — شاشة ${ev.screen}` : ''}
-                        </p>
-                        <p className="text-[10px] text-neutral-400">
-                          {ev.city || ev.country ? `📍 ${[ev.city, ev.country].filter(Boolean).join('، ')}` : '📍 موقع غير معروف'}
-                          {ev.ip ? (
-                            <span className="tnum" dir="ltr">
-                              {' '}
-                              — {ev.ip}
-                            </span>
-                          ) : null}
-                          {ev.tz ? ` — ${ev.tz}` : ''}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </ScrollArea>
-              )}
-            </div>
-
-            <Separator className="bg-neutral-800" />
-
-            {/* رسالة العميل */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <p className="flex items-center gap-2 text-sm font-bold text-neutral-200">
-                  <MessageSquareText className="h-4 w-4 text-ax-accent" /> رسالة العميل
-                </p>
-                <Select value={msgKind} onValueChange={(v) => setMsgKind(v as typeof msgKind)}>
-                  <SelectTrigger className="h-8 w-36 bg-neutral-950 border-neutral-800 text-xs">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="border-neutral-800 bg-neutral-900 text-neutral-100">
-                    <SelectItem value="welcome">ترحيب / تفعيل</SelectItem>
-                    <SelectItem value="warning">تنبيه قبل الانتهاء</SelectItem>
-                    <SelectItem value="expired">إشعار انتهاء</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <Textarea
-                readOnly
-                value={message}
-                rows={11}
-                className="bg-neutral-950 border-neutral-800 text-[11px] leading-6 text-neutral-300"
-              />
-              <div className="flex gap-2">
-                <CopyBtn value={message} label="نسخ الرسالة" variant="outline" className="flex-1 border-neutral-700 text-neutral-200" />
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="flex-1 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"
-                  onClick={() => void markAlerted()}
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5" /> سجّل إنك بعتها
-                </Button>
-              </div>
-            </div>
-
-            <Separator className="bg-neutral-800" />
-
-            {/* سجل النشاط */}
-            <div>
-              <p className="mb-2 text-sm font-bold text-neutral-200">سجل النشاط</p>
-              {loading ? (
-                <p className="text-xs text-neutral-400">جارٍ التحميل…</p>
-              ) : logs.length === 0 ? (
-                <p className="text-xs text-neutral-400">مفيش نشاط مسجل</p>
-              ) : (
-                <ScrollArea className="max-h-64 rounded-xl border border-neutral-800 bg-neutral-900/40">
-                  <div className="space-y-1.5 p-3">
-                    {logs.map((lg) => (
-                      <div key={lg.id} className="flex items-start justify-between gap-2 rounded-lg bg-neutral-950/70 px-3 py-2">
-                        <div>
-                          <p className="text-xs font-bold text-neutral-300">{lg.actionLabel}</p>
-                          {lg.detail ? <p className="text-[11px] text-neutral-400">{lg.detail}</p> : null}
-                        </div>
-                        <p className="shrink-0 text-[10px] text-neutral-400">{fmtRel(lg.createdAt)}</p>
-                      </div>
-                    ))}
-                  </div>
-                </ScrollArea>
-              )}
-            </div>
-          </div>
-        </div>
-      </SheetContent>
-    </Sheet>
-  )
-}
-
-function Row({ label, value, ltr }: { label: string; value: string; ltr?: boolean }) {
-  return (
-    <div className="flex items-start justify-between gap-3 border-b border-neutral-900 pb-2">
-      <span className="shrink-0 text-xs text-neutral-400">{label}</span>
-      <span className="text-left text-xs font-bold text-neutral-200" dir={ltr ? 'ltr' : undefined}>
-        {value}
-      </span>
-    </div>
-  )
-}
-
-// خانة مصغرة لبيانات الجهاز داخل التفاصيل
-function MiniStat({ label, value, ltr }: { label: string; value: string; ltr?: boolean }) {
-  return (
-    <div className="rounded-lg bg-neutral-950/80 border border-neutral-800/60 px-2.5 py-1.5">
-      <p className="text-[9px] text-neutral-400">{label}</p>
-      <p className="truncate text-[11px] font-bold text-neutral-200" dir={ltr ? 'ltr' : undefined} title={value}>
-        {value}
-      </p>
-    </div>
-  )
-}
-
-// شارة نتيجة حدث التحقق
-function VerifyResultBadge({ result }: { result: string }) {
-  if (result === 'active')
-    return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
-        ✅ تحقق ناجح
-      </span>
-    )
-  if (result === 'locked')
-    return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-orange-500/30 bg-orange-500/10 px-2 py-0.5 text-[10px] font-bold text-orange-400">
-        🔒 جهاز آخر
-      </span>
-    )
-  if (result === 'suspended')
-    return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-orange-500/30 bg-orange-500/10 px-2 py-0.5 text-[10px] font-bold text-orange-400">
-        ⛔ موقوف
-      </span>
-    )
-  return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-red-500/30 bg-red-500/10 px-2 py-0.5 text-[10px] font-bold text-red-400">
-      🛑 منتهي
-    </span>
-  )
 }
 
 // ============================================================

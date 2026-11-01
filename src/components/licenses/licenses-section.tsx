@@ -1,10 +1,11 @@
 'use client'
 
 // ============================================================
-// لوحة التراخيص — قسم التراخيص (جدول + فلاتر + إجراءات)
+// لوحة التراخيص — قسم التراخيص (جدول سطح المكتب + كروت موبايل)
+// المفتاح: نسخ بضغطة + عين للكشف + فتح صفحة التفاصيل المستقلة
 // ============================================================
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -37,6 +38,7 @@ import {
 } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 import {
+  CopyBtn,
   deviceLine,
   fmtDT,
   leftText,
@@ -47,12 +49,7 @@ import {
   type LmProject,
 } from './lm-shared'
 import { MaskedKey } from './masked-key'
-import {
-  CreateLicenseDialog,
-  DeleteLicenseDialog,
-  DetailsSheet,
-  RenewDialog,
-} from './license-dialogs'
+import { CreateLicenseDialog, DeleteLicenseDialog, RenewDialog } from './license-dialogs'
 
 interface ListResponse {
   items: LmLicense[]
@@ -61,7 +58,13 @@ interface ListResponse {
   pageSize: number
 }
 
-export default function LicensesSection({ refreshKey }: { refreshKey: number }) {
+export default function LicensesSection({
+  refreshKey,
+  onOpenDetails,
+}: {
+  refreshKey: number
+  onOpenDetails: (id: string) => void
+}) {
   const { toast } = useToast()
   const [items, setItems] = useState<LmLicense[]>([])
   const [total, setTotal] = useState(0)
@@ -76,7 +79,6 @@ export default function LicensesSection({ refreshKey }: { refreshKey: number }) 
 
   const [createOpen, setCreateOpen] = useState(false)
   const [renewTarget, setRenewTarget] = useState<LmLicense | null>(null)
-  const [detailsTarget, setDetailsTarget] = useState<LmLicense | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<LmLicense | null>(null)
 
   const pageSize = 20
@@ -148,25 +150,27 @@ export default function LicensesSection({ refreshKey }: { refreshKey: number }) 
 
   const pages = Math.max(1, Math.ceil(total / pageSize))
 
-  const statusLabel = useMemo(
-    () => ({ all: 'كل الحالات', Active: 'نشط', Suspended: 'موقوف', Expired: 'منتهي' }),
-    []
-  )
+  const statusLabel = {
+    all: 'كل الحالات',
+    Active: 'نشط',
+    Suspended: 'موقوف',
+    Expired: 'منتهي',
+  } as const
 
   return (
     <div className="space-y-5">
       {/* الهيدر */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-black text-neutral-100">التراخيص</h1>
-          <p className="text-sm text-neutral-400 mt-1">
+          <h1 className="text-xl font-black text-neutral-100 sm:text-2xl">التراخيص</h1>
+          <p className="mt-1 text-sm text-neutral-400">
             {total} ترخيص — مفاتيح موحدة باسم Axentro مع قفل بصمة الجهاز
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button
             size="sm"
-            className="bg-ax-accent text-ax-btn-text hover:bg-ax-accent-dark font-bold"
+            className="bg-ax-accent font-bold text-ax-btn-text hover:bg-ax-accent-dark"
             onClick={() => setCreateOpen(true)}
           >
             <Plus className="h-4 w-4" /> ترخيص جديد
@@ -187,7 +191,7 @@ export default function LicensesSection({ refreshKey }: { refreshKey: number }) 
       <div className="flex flex-wrap items-center gap-2">
         <Input
           placeholder="بحث بالمفتاح / اسم العميل / البريد…"
-          className="h-9 w-full sm:w-64 bg-neutral-900/70 border-neutral-800"
+          className="h-9 w-full bg-neutral-900/70 border-neutral-800 sm:w-64"
           onChange={(e) => onSearch(e.target.value)}
         />
         <Select
@@ -259,7 +263,7 @@ export default function LicensesSection({ refreshKey }: { refreshKey: number }) 
                   <div className="mt-4 flex flex-wrap justify-center gap-2">
                     <Button
                       size="sm"
-                      className="bg-ax-accent text-ax-btn-text hover:bg-ax-accent-dark font-bold"
+                      className="bg-ax-accent font-bold text-ax-btn-text hover:bg-ax-accent-dark"
                       onClick={() => setCreateOpen(true)}
                     >
                       <Plus className="h-4 w-4" /> ترخيص جديد
@@ -271,7 +275,7 @@ export default function LicensesSection({ refreshKey }: { refreshKey: number }) 
                   <p className="text-sm text-neutral-400">مفيش تراخيص مطابقة للفلترة الحالية</p>
                   <Button
                     size="sm"
-                    className="mt-4 bg-ax-accent text-ax-btn-text hover:bg-ax-accent-dark font-bold"
+                    className="mt-4 bg-ax-accent font-bold text-ax-btn-text hover:bg-ax-accent-dark"
                     onClick={() => setCreateOpen(true)}
                   >
                     <Plus className="h-4 w-4" /> ترخيص جديد
@@ -280,125 +284,178 @@ export default function LicensesSection({ refreshKey }: { refreshKey: number }) 
               )}
             </div>
           ) : (
-            <div className="overflow-x-auto nice-scroll">
-              <table className="w-full min-w-[880px] text-sm">
-                <thead>
-                  <tr className="border-b border-neutral-800 text-right text-[11px] text-neutral-400">
-                    <th className="px-4 py-3 font-bold">المفتاح</th>
-                    <th className="px-4 py-3 font-bold">العميل</th>
-                    <th className="px-4 py-3 font-bold">المشروع</th>
-                    <th className="px-4 py-3 font-bold">المدة</th>
-                    <th className="px-4 py-3 font-bold">الانتهاء</th>
-                    <th className="px-4 py-3 font-bold">الحالة</th>
-                    <th className="px-4 py-3 font-bold">الجهاز</th>
-                    <th className="px-4 py-3 font-bold text-center">إجراءات</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {items.map((l) => (
-                    <tr
-                      key={l.id}
-                      className="border-b border-neutral-900/80 transition-colors hover:bg-neutral-900/60"
-                    >
-                      <td className="px-4 py-3">
-                        <MaskedKey
-                          value={l.key}
-                          onLabelClick={() => setDetailsTarget(l)}
-                          labelTitle="عرض التفاصيل"
-                          className="text-xs font-bold text-ax-accent hover:text-ax-accent-dark"
-                        />
-                      </td>
-                      <td className="px-4 py-3">
-                        <p className="max-w-36 truncate font-bold text-neutral-200">{l.clientName}</p>
-                        {l.clientEmail ? (
-                          <p className="max-w-36 truncate text-[10px] text-neutral-400" dir="ltr">
-                            {l.clientEmail}
-                          </p>
-                        ) : null}
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className="text-xs text-neutral-400">{l.projectName}</span>
-                      </td>
-                      <td className="px-4 py-3 text-xs text-neutral-400">{l.durationText}</td>
-                      <td className="px-4 py-3">
-                        <p className="text-xs text-neutral-300 tnum">
-                          {l.endDate ? fmtDT(l.endDate) : 'غير محدود ♾️'}
-                        </p>
-                        {l.status === 'Active' && l.endDate ? (
-                          <p className="text-[10px] text-neutral-400">متبقي {leftText(l)}</p>
-                        ) : null}
-                      </td>
-                      <td className="px-4 py-3">
-                        <StatusBadge status={l.status} alertDue={l.alertDue} />
-                      </td>
-                      <td className="px-4 py-3">
-                        {l.hasDevice ? (
-                          <div
-                            className="space-y-0.5"
-                            title={`البصمة: ${l.lastDevice ?? ''}\nالشاشة: ${l.deviceScreen ?? '—'}\nالمنطقة الزمنية: ${l.deviceTz ?? '—'}\nاللغة: ${l.deviceLang ?? '—'}`}
-                          >
-                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400">
-                              <Fingerprint className="h-3.5 w-3.5" /> مقفول
-                            </span>
-                            {deviceLine(l) ? (
-                              <p className="text-[10px] text-neutral-400">🖥️ {deviceLine(l)}</p>
-                            ) : null}
-                            {locationLine(l) ? (
-                              <p className="text-[10px] text-neutral-400">📍 {locationLine(l)}</p>
-                            ) : null}
-                            {l.deviceIp ? (
-                              <p className="tnum text-[10px] text-neutral-400" dir="ltr">
-                                {l.deviceIp}
-                              </p>
-                            ) : null}
-                          </div>
-                        ) : (
-                          <span className="text-[11px] text-neutral-400">—</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-center">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button size="icon" variant="ghost" className="h-8 w-8 text-neutral-400" aria-label="إجراءات">
-                              <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent
-                            align="end"
-                            className="border-neutral-800 bg-neutral-900 text-neutral-200"
-                          >
-                            <DropdownMenuItem onClick={() => setDetailsTarget(l)}>
-                              <Eye className="h-4 w-4" /> التفاصيل والسجل
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => setRenewTarget(l)} disabled={l.durationUnit === 'lifetime'}>
-                              🔄 تجديد
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator className="bg-neutral-800" />
-                            {l.status === 'Active' ? (
-                              <DropdownMenuItem onClick={() => void toggleStatus(l, 'suspend')} className="text-orange-400">
-                                <Ban className="h-4 w-4" /> إيقاف
-                              </DropdownMenuItem>
-                            ) : (
-                              <DropdownMenuItem
-                                onClick={() => void toggleStatus(l, 'activate')}
-                                className="text-emerald-400"
-                                disabled={l.status === 'Expired'}
-                              >
-                                <CheckCircle2 className="h-4 w-4" /> تفعيل
-                              </DropdownMenuItem>
-                            )}
-                            <DropdownMenuSeparator className="bg-neutral-800" />
-                            <DropdownMenuItem onClick={() => setDeleteTarget(l)} className="text-red-400">
-                              <Trash2 className="h-4 w-4" /> حذف
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </td>
+            <>
+              {/* ===== جدول سطح المكتب والتابلت ===== */}
+              <div className="nice-scroll hidden overflow-x-auto md:block">
+                <table className="w-full min-w-[900px] text-sm">
+                  <thead>
+                    <tr className="border-b border-neutral-800 text-right text-[11px] text-neutral-400">
+                      <th className="px-4 py-3 font-bold">المفتاح</th>
+                      <th className="px-4 py-3 font-bold">العميل</th>
+                      <th className="px-4 py-3 font-bold">المشروع</th>
+                      <th className="px-4 py-3 font-bold">المدة</th>
+                      <th className="px-4 py-3 font-bold">الانتهاء</th>
+                      <th className="px-4 py-3 font-bold">الحالة</th>
+                      <th className="px-4 py-3 font-bold">الجهاز</th>
+                      <th className="px-4 py-3 text-center font-bold">إجراءات</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {items.map((l) => (
+                      <tr
+                        key={l.id}
+                        className="border-b border-neutral-900/80 transition-colors hover:bg-neutral-900/60"
+                      >
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-1">
+                            <MaskedKey
+                              value={l.key}
+                              onLabelClick={() => onOpenDetails(l.id)}
+                              labelTitle="فتح صفحة التفاصيل"
+                              className="text-xs font-bold text-ax-accent hover:text-ax-accent-dark"
+                            />
+                            <CopyBtn
+                              value={l.key}
+                              size="icon"
+                              className="h-6 w-6 text-neutral-400 hover:text-ax-accent"
+                            />
+                          </div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <p className="max-w-36 truncate font-bold text-neutral-200">{l.clientName}</p>
+                          {l.clientEmail ? (
+                            <p className="max-w-36 truncate text-[10px] text-neutral-400" dir="ltr">
+                              {l.clientEmail}
+                            </p>
+                          ) : null}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className="text-xs text-neutral-400">{l.projectName}</span>
+                        </td>
+                        <td className="px-4 py-3 text-xs text-neutral-400">{l.durationText}</td>
+                        <td className="px-4 py-3">
+                          <p className="tnum text-xs text-neutral-300">
+                            {l.endDate ? fmtDT(l.endDate) : 'غير محدود ♾️'}
+                          </p>
+                          {l.status === 'Active' && l.endDate ? (
+                            <p className="text-[10px] text-neutral-400">متبقي {leftText(l)}</p>
+                          ) : null}
+                        </td>
+                        <td className="px-4 py-3">
+                          <StatusBadge status={l.status} alertDue={l.alertDue} />
+                        </td>
+                        <td className="px-4 py-3">
+                          {l.hasDevice ? (
+                            <div
+                              className="space-y-0.5"
+                              title={`البصمة: ${l.lastDevice ?? ''}\nالشاشة: ${l.deviceScreen ?? '—'}\nالمنطقة الزمنية: ${l.deviceTz ?? '—'}\nاللغة: ${l.deviceLang ?? '—'}`}
+                            >
+                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400">
+                                <Fingerprint className="h-3.5 w-3.5" /> مقفول
+                              </span>
+                              {deviceLine(l) ? (
+                                <p className="text-[10px] text-neutral-400">🖥️ {deviceLine(l)}</p>
+                              ) : null}
+                              {locationLine(l) ? (
+                                <p className="text-[10px] text-neutral-400">📍 {locationLine(l)}</p>
+                              ) : null}
+                              {l.deviceIp ? (
+                                <p className="tnum text-[10px] text-neutral-400" dir="ltr">
+                                  {l.deviceIp}
+                                </p>
+                              ) : null}
+                            </div>
+                          ) : (
+                            <span className="text-[11px] text-neutral-400">—</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <LicenseActionsMenu
+                            l={l}
+                            onDetails={() => onOpenDetails(l.id)}
+                            onRenew={() => setRenewTarget(l)}
+                            onToggle={(a) => void toggleStatus(l, a)}
+                            onDelete={() => setDeleteTarget(l)}
+                          />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* ===== كروت الموبايل ===== */}
+              <div className="space-y-3 p-3 md:hidden">
+                {items.map((l) => (
+                  <div key={l.id} className="rounded-2xl border border-neutral-800 bg-neutral-950/60 p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <MaskedKey
+                        value={l.key}
+                        onLabelClick={() => onOpenDetails(l.id)}
+                        labelTitle="فتح صفحة التفاصيل"
+                        className="text-xs font-bold text-ax-accent"
+                      />
+                      <div className="flex items-center gap-1">
+                        <CopyBtn
+                          value={l.key}
+                          size="icon"
+                          className="h-7 w-7 text-neutral-400 hover:text-ax-accent"
+                        />
+                        <LicenseActionsMenu
+                          l={l}
+                          onDetails={() => onOpenDetails(l.id)}
+                          onRenew={() => setRenewTarget(l)}
+                          onToggle={(a) => void toggleStatus(l, a)}
+                          onDelete={() => setDeleteTarget(l)}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="mt-3 space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="truncate font-bold text-neutral-200">{l.clientName}</p>
+                        <StatusBadge status={l.status} alertDue={l.alertDue} />
+                      </div>
+                      {l.clientEmail ? (
+                        <p className="truncate text-[10px] text-neutral-400" dir="ltr">
+                          {l.clientEmail}
+                        </p>
+                      ) : null}
+                      <p className="text-neutral-400">📦 {l.projectName}</p>
+                      <p className="text-neutral-400">
+                        ⏱️ {l.durationText}
+                        {l.endDate ? (
+                          <>
+                            {' '}
+                            — ينتهي <span className="tnum">{fmtDT(l.endDate)}</span>
+                          </>
+                        ) : (
+                          ' — غير محدود ♾️'
+                        )}
+                      </p>
+                      {l.hasDevice ? (
+                        <p className="text-[11px] text-emerald-400">
+                          <Fingerprint className="mr-0.5 inline h-3 w-3" /> مقفول على جهاز
+                          {deviceLine(l) ? ` — ${deviceLine(l)}` : ''}
+                          {locationLine(l) ? ` — 📍 ${locationLine(l)}` : ''}
+                        </p>
+                      ) : (
+                        <p className="text-[11px] text-neutral-500">لم يقفل على جهاز بعد</p>
+                      )}
+                    </div>
+
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="mt-3 w-full border-neutral-700 text-neutral-300 hover:bg-neutral-800"
+                      onClick={() => onOpenDetails(l.id)}
+                    >
+                      <Eye className="h-4 w-4" /> فتح التفاصيل والسجلات
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </>
           )}
 
           {/* ترقيم الصفحات */}
@@ -413,7 +470,7 @@ export default function LicensesSection({ refreshKey }: { refreshKey: number }) 
               >
                 السابق
               </Button>
-              <span className="text-xs text-neutral-400 tnum">
+              <span className="tnum text-xs text-neutral-400">
                 صفحة {page} من {pages}
               </span>
               <Button
@@ -443,13 +500,6 @@ export default function LicensesSection({ refreshKey }: { refreshKey: number }) 
         onOpenChange={(v) => !v && setRenewTarget(null)}
         onRenewed={reload}
       />
-      <DetailsSheet
-        key={detailsTarget?.id ?? 'none'}
-        license={detailsTarget}
-        open={!!detailsTarget}
-        onOpenChange={(v) => !v && setDetailsTarget(null)}
-        onChanged={reload}
-      />
       <DeleteLicenseDialog
         license={deleteTarget}
         open={!!deleteTarget}
@@ -457,5 +507,58 @@ export default function LicensesSection({ refreshKey }: { refreshKey: number }) 
         onDeleted={reload}
       />
     </div>
+  )
+}
+
+// ============================================================
+// قائمة إجراءات الترخيص — مشتركة بين الجدول والكروت
+// ============================================================
+function LicenseActionsMenu({
+  l,
+  onDetails,
+  onRenew,
+  onToggle,
+  onDelete,
+}: {
+  l: LmLicense
+  onDetails: () => void
+  onRenew: () => void
+  onToggle: (a: 'suspend' | 'activate') => void
+  onDelete: () => void
+}) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button size="icon" variant="ghost" className="h-8 w-8 text-neutral-400" aria-label="إجراءات">
+          <MoreHorizontal className="h-4 w-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="border-neutral-800 bg-neutral-900 text-neutral-200">
+        <DropdownMenuItem onClick={onDetails}>
+          <Eye className="h-4 w-4" /> التفاصيل والسجل
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={onRenew} disabled={l.durationUnit === 'lifetime'}>
+          🔄 تجديد
+        </DropdownMenuItem>
+        <DropdownMenuSeparator className="bg-neutral-800" />
+        {l.status === 'Active' ? (
+          <DropdownMenuItem onClick={() => onToggle('suspend')} className="text-orange-400">
+            <Ban className="h-4 w-4" /> إيقاف
+          </DropdownMenuItem>
+        ) : (
+          <DropdownMenuItem
+            onClick={() => onToggle('activate')}
+            className="text-emerald-400"
+            disabled={l.status === 'Expired'}
+          >
+            <CheckCircle2 className="h-4 w-4" /> تفعيل
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuSeparator className="bg-neutral-800" />
+        <DropdownMenuItem onClick={onDelete} className="text-red-400">
+          <Trash2 className="h-4 w-4" /> حذف
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }

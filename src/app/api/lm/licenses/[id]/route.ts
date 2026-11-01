@@ -9,6 +9,7 @@ import {
   addLog,
   logActionLabel,
   LM_UNITS,
+  serializeLicense,
 } from '@/lib/lm'
 import { sendLicenseEmail, type EmailSendResult } from '@/lib/lm-email'
 
@@ -49,16 +50,7 @@ export async function GET(_req: NextRequest, ctx: Ctx) {
       }),
     ])
     return NextResponse.json({
-      license: {
-        ...license,
-        startDate: license.startDate.toISOString(),
-        endDate: license.endDate?.toISOString() ?? null,
-        deviceBoundAt: license.deviceBoundAt?.toISOString() ?? null,
-        lastVerifyAt: license.lastVerifyAt?.toISOString() ?? null,
-        createdAt: license.createdAt.toISOString(),
-        updatedAt: license.updatedAt.toISOString(),
-        durationText: durationLabel(license.durationUnit, license.durationValue),
-      },
+      license: serializeLicense(license),
       logs: logs.map((l) => ({
         id: l.id,
         action: l.action,

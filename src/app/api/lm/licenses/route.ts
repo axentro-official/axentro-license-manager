@@ -12,6 +12,7 @@ import {
   LM_UNITS,
   buildCustomerMessage,
   addLog,
+  serializeLicense,
 } from '@/lib/lm'
 import { sendLicenseEmail, type EmailSendResult } from '@/lib/lm-email'
 import type { Prisma } from '@prisma/client'
@@ -21,80 +22,6 @@ import type { Prisma } from '@prisma/client'
 // GET  قائمة التراخيص (بحث + فلاتر + ترقيم صفحات)
 // POST إنشاء ترخيص جديد بمفتاح AX- موحّد
 // ============================================================
-
-function serialize(l: {
-  id: string
-  key: string
-  clientName: string
-  clientEmail: string | null
-  startDate: Date
-  durationUnit: string
-  durationValue: number
-  endDate: Date | null
-  status: string
-  notes: string | null
-  deviceFp: string | null
-  deviceBoundAt: Date | null
-  lastDevice: string | null
-  lastVerifyAt: Date | null
-  activations: number
-  deviceIp: string | null
-  deviceCountry: string | null
-  deviceCity: string | null
-  deviceOs: string | null
-  deviceBrowser: string | null
-  deviceType: string | null
-  deviceScreen: string | null
-  deviceTz: string | null
-  deviceLang: string | null
-  alertSentAt: Date | null
-  createdAt: Date
-  project: { id: string; name: string }
-}) {
-  const left = timeLeftParts(l.endDate)
-  const now = new Date()
-  // نافذة التنبيه: المتبقي <= نسبة التنبيه من إجمالي المدة
-  let alertDue = false
-  if (l.status === 'Active' && l.durationUnit !== 'lifetime' && l.endDate) {
-    const span = Math.abs(l.endDate.getTime() - l.startDate.getTime())
-    const remain = l.endDate.getTime() - now.getTime()
-    alertDue = remain > 0 && remain <= (span * 20) / 100
-  }
-  return {
-    id: l.id,
-    key: l.key,
-    clientName: l.clientName,
-    clientEmail: l.clientEmail,
-    projectId: l.project.id,
-    projectName: l.project.name,
-    durationUnit: l.durationUnit,
-    durationValue: l.durationValue,
-    durationText: durationLabel(l.durationUnit, l.durationValue),
-    startDate: l.startDate.toISOString(),
-    endDate: l.endDate?.toISOString() ?? null,
-    status: l.status,
-    notes: l.notes,
-    hasDevice: !!l.deviceFp,
-    deviceBoundAt: l.deviceBoundAt?.toISOString() ?? null,
-    lastDevice: l.lastDevice,
-    lastVerifyAt: l.lastVerifyAt?.toISOString() ?? null,
-    activations: l.activations,
-    deviceIp: l.deviceIp,
-    deviceCountry: l.deviceCountry,
-    deviceCity: l.deviceCity,
-    deviceOs: l.deviceOs,
-    deviceBrowser: l.deviceBrowser,
-    deviceType: l.deviceType,
-    deviceScreen: l.deviceScreen,
-    deviceTz: l.deviceTz,
-    deviceLang: l.deviceLang,
-    alertSentAt: l.alertSentAt?.toISOString() ?? null,
-    daysLeft: l.endDate ? left.days : null,
-    hoursLeft: l.endDate ? left.hours : null,
-    minutesLeft: l.endDate ? left.minutes : null,
-    alertDue,
-  }
-}
 
 export async function GET(req: NextRequest) {
   if (!(await isLmAuthed())) {
@@ -133,7 +60,7 @@ export async function GET(req: NextRequest) {
     ])
 
     const items = rows.map((l) => {
-      const s = serialize(l)
+      const s = serializeLicense(l)
       // إعادة حساب alertDue بالنسبة الفعلية من الإعدادات
       if (l.status === 'Active' && l.durationUnit !== 'lifetime' && l.endDate) {
         const span = Math.abs(l.endDate.getTime() - l.startDate.getTime())
@@ -255,7 +182,7 @@ export async function POST(req: NextRequest) {
       email = { status: 'failed', error: e instanceof Error ? e.message : 'خطأ غير معروف' }
     }
 
-    return NextResponse.json({ license: serialize(created), customerMessage, email }, { status: 201 })
+    return NextResponse.json({ license: serializeLicense(created), customerMessage, email }, { status: 201 })
   } catch (e) {
     console.error('[lm/licenses] create failed:', e)
     return NextResponse.json({ error: 'حدث خطأ غير متوقع' }, { status: 500 })

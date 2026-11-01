@@ -18,35 +18,57 @@ export interface GeoInfo {
   city: string | null
 }
 
-/** تحليل User-Agent: نظام التشغيل + المتصفح + نوع الجهاز */
+/** تحليل User-Agent: نظام التشغيل (بإصداره) + المتصفح + نوع الجهاز */
 export function parseUserAgent(ua: string): DeviceInfo {
   const s = ua ?? ''
 
-  // نظام التشغيل
-  let os = 'غير معروف'
-  if (/Windows NT|Windows Phone/i.test(s)) os = 'Windows'
-  else if (/Android/i.test(s)) os = 'Android'
-  else if (/iPhone|iPod/i.test(s)) os = 'iOS'
-  else if (/iPad/i.test(s)) os = 'iPadOS'
-  else if (/Mac OS X|Macintosh/i.test(s)) os = 'macOS'
-  else if (/Linux/i.test(s)) os = 'Linux'
+  // طلب آلي من خادم (بروكسي) وليس متصفحًا حقيقيًا؟
+  const isBot = /undici|node|axios|python|go-http|java\/|curl|wget|postman|libwww/i.test(s)
 
-  // المتصفح (الترتيب مهم — Edg قبل Chrome، وChrome قبل Safari)
+  // ---------- نظام التشغيل + الإصدار ----------
+  let os = 'غير معروف'
+  const win = s.match(/Windows NT ([\d.]+)/i)
+  if (win) {
+    const nt = Number(win[1])
+    // ملاحظة: ويندوز 11 يعلن عن نفسه NT 10.0 أيضًا — لا يمكن التمييز من الـ UA وحده
+    os = nt >= 10 ? 'Windows 10/11' : nt >= 6.3 ? 'Windows 8.1' : nt >= 6.2 ? 'Windows 8' : nt >= 6.1 ? 'Windows 7' : 'Windows'
+  } else if (/Windows Phone/i.test(s)) os = 'Windows Phone'
+  else if (/Android/i.test(s)) {
+    const v = s.match(/Android ([\d.]+)/i)
+    os = v ? `Android ${v[1].split('.').slice(0, 2).join('.')}` : 'Android'
+  } else if (/iPhone|iPod/i.test(s)) {
+    const v = s.match(/OS ([\d_]+) like Mac OS X/i)
+    os = v ? `iOS ${v[1].replace(/_/g, '.')}` : 'iOS'
+  } else if (/iPad/i.test(s)) {
+    const v = s.match(/OS ([\d_]+) like Mac OS X/i)
+    os = v ? `iPadOS ${v[1].replace(/_/g, '.')}` : 'iPadOS'
+  } else if (/Mac OS X|Macintosh/i.test(s)) {
+    const v = s.match(/Mac OS X ([\d_.]+)/i)
+    os = v ? `macOS ${v[1].replace(/_/g, '.').split('.').slice(0, 2).join('.')}` : 'macOS'
+  } else if (/CrOS/i.test(s)) os = 'ChromeOS'
+  else if (/Linux/i.test(s)) os = 'Linux'
+  else if (isBot) os = 'خادم وسيط (Proxy)'
+
+  // ---------- المتصفح (الترتيب مهم — Edg قبل Chrome، وChrome قبل Safari) ----------
   let browser = 'غير معروف'
-  if (/Edg\//i.test(s)) browser = 'Edge'
+  if (/Electron/i.test(s)) browser = 'تطبيق سطح المكتب (Electron)'
+  else if (/Edg(e|A|iOS)?\//i.test(s)) browser = 'Edge'
   else if (/OPR\/|Opera/i.test(s)) browser = 'Opera'
+  else if (/Vivaldi/i.test(s)) browser = 'Vivaldi'
   else if (/SamsungBrowser/i.test(s)) browser = 'Samsung Internet'
   else if (/Firefox\//i.test(s)) browser = 'Firefox'
   else if (/Chrome\//i.test(s)) browser = 'Chrome'
   else if (/Version\/[\d.]+.*Safari/i.test(s)) browser = 'Safari'
   else if (/Safari/i.test(s)) browser = 'Safari'
   else if (/MSIE|Trident/i.test(s)) browser = 'Internet Explorer'
+  else if (isBot) browser = '— (طلب من خادم)'
 
-  // نوع الجهاز
+  // ---------- نوع الجهاز ----------
   let deviceType = 'كمبيوتر'
   if (/iPad|Tablet|PlayBook|Silk/i.test(s) || (/Android/i.test(s) && !/Mobi/i.test(s)))
     deviceType = 'تابلت'
   else if (/Mobi|iPhone|iPod|Windows Phone/i.test(s)) deviceType = 'موبايل'
+  if (/Smart ?TV|AppleTV|GoogleTV|HbbTV|NetCast/i.test(s)) deviceType = 'تلفاز ذكي'
 
   return { os, browser, deviceType }
 }

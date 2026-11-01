@@ -177,9 +177,12 @@ export function fmtRel(iso?: string | null): string {
 
 export function leftText(l: { daysLeft: number | null; hoursLeft: number | null; minutesLeft: number | null }): string {
   if (l.daysLeft === null) return 'غير محدود'
-  if (l.daysLeft <= 0 && l.hoursLeft <= 0) return `${l.minutesLeft ?? 0} دقيقة`
-  if (l.daysLeft <= 0) return `${l.hoursLeft} ساعة و ${l.minutesLeft} دقيقة`
-  return `${l.daysLeft} يوم و ${l.hoursLeft} ساعة`
+  const days = l.daysLeft ?? 0
+  const hours = l.hoursLeft ?? 0
+  const minutes = l.minutesLeft ?? 0
+  if (days <= 0 && hours <= 0) return `${minutes} دقيقة`
+  if (days <= 0) return `${hours} ساعة و ${minutes} دقيقة`
+  return `${days} يوم و ${hours} ساعة`
 }
 
 export function shortFp(fp: string | null | undefined): string {
@@ -309,6 +312,12 @@ export function clientMessage(
     value: l.durationValue,
     start: l.startDate,
     end: l.endDate,
-    timeLeft: timeLeft ?? (l.endDate ? leftText(timeLeftParts(l.endDate)) : undefined),
+    timeLeft: timeLeft ?? (l.endDate
+      ? leftText({
+          daysLeft: timeLeftParts(l.endDate).days,
+          hoursLeft: timeLeftParts(l.endDate).hours,
+          minutesLeft: timeLeftParts(l.endDate).minutes,
+        })
+      : undefined),
   })
 }

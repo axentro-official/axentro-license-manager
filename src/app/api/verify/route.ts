@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db, dbReady } from '@/lib/db'
 import { normalizeKey, timeLeftParts, runMaintenance, addLog, verifyPassword, getLmSetting } from '@/lib/lm'
 import { rateLimit, sweepIfNeeded, clientIp } from '@/lib/rate-limit'
-import { lookupGeo, parseUserAgent, safeField } from '@/lib/device'
+import { lookupGeo, parseUserAgent, safeField, isPrivateIp } from '@/lib/device'
 import type { Prisma } from '@prisma/client'
 
 // ============================================================
@@ -37,6 +37,10 @@ interface ExtraDevice {
   screen?: string | null
   tz?: string | null
   lang?: string | null
+  /** User-Agent جهاز العميل الحقيقي — تمرره البرامج اللي بتتحقق عبر بروكسي سيرفر */
+  ua?: string | null
+  /** IP جهاز العميل الحقيقي — تمرره البرامج اللي بتتحقق عبر بروكسي سيرفر */
+  ip?: string | null
 }
 
 async function handleVerify(
@@ -71,9 +75,15 @@ async function handleVerify(
   }
 
   // ---------- بيانات الجهاز (من الطلب نفسه) ----------
-  const dev = parseUserAgent(ua)
-  const geo = await lookupGeo(ip)
-  const ipSafe = ip === 'unknown' ? null : ip.slice(0, 60)
+  // البرامج اللي بتتحقق عبر بروكسي سيرفر (زجاجه هوم مثلًا) بتمرر UA و IP جهاز
+  // العميل الحقيقي في الجسم — بنفضّلهم على ترويسات الطلب الواصل للسيرفر
+  const uaHint = safeField(extra.ua, 300)
+  const ipHint = safeField(extra.ip, 60)
+  const ipReal = ipHint && !isPrivateIp(ipHint) ? ipHint : ip
+  const uaReal = uaHint ?? ua
+  const dev = parseUserAgent(uaReal)
+  const geo = await lookupGeo(ipReal)
+  const ipSafe = ipReal === 'unknown' ? null : ipReal.slice(0, 60)
   const devSnapshot: Prisma.LicenseUpdateInput = {
     deviceIp: ipSafe,
     deviceCountry: geo.country,
@@ -95,7 +105,7 @@ async function handleVerify(
     screen: safeField(extra.screen),
     tz: safeField(extra.tz),
     lang: safeField(extra.lang),
-    userAgent: ua ? ua.slice(0, 300) : null,
+    userAgent: uaReal ? uaReal.slice(0, 300) : null,
   }
   const recordEvent = (result: string) =>
     db.verifyEvent.create({ data: { licenseId: license.id, result, ...eventData } })
@@ -248,6 +258,8 @@ export async function GET(req: NextRequest) {
         screen: sp.get('screen'),
         tz: sp.get('tz'),
         lang: sp.get('lang'),
+        ua: sp.get('ua'),
+        ip: sp.get('ip'),
       },
       clientIp(req),
       req.headers.get('user-agent') ?? ''
@@ -296,6 +308,8 @@ export async function POST(req: NextRequest) {
         screen: body?.screen ? String(body.screen) : null,
         tz: body?.tz ? String(body.tz) : null,
         lang: body?.lang ? String(body.lang) : null,
+        ua: body?.ua ? String(body.ua) : null,
+        ip: body?.ip ? String(body.ip) : null,
       },
       ip,
       req.headers.get('user-agent') ?? ''
