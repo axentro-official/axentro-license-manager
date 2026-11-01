@@ -56,12 +56,14 @@ import {
   clientMessage,
   CopyBtn,
   deviceLine,
+  EmailStatusNote,
   fmtDT,
   fmtRel,
   lmApi,
   locationLine,
   shortFp,
   StatusBadge,
+  type LmEmailResult,
   type LmLicense,
   type LmLog,
   type LmProject,
@@ -105,7 +107,7 @@ export function CreateLicenseDialog({
   const [value, setValue] = useState('1')
   const [notes, setNotes] = useState('')
   const [busy, setBusy] = useState(false)
-  const [created, setCreated] = useState<{ license: LmLicense; customerMessage: string } | null>(null)
+  const [created, setCreated] = useState<{ license: LmLicense; customerMessage: string; email?: LmEmailResult } | null>(null)
 
   useEffect(() => {
     if (open) {
@@ -156,7 +158,7 @@ export function CreateLicenseDialog({
       return toast({ title: 'اكتب عدد صحيح للمدة', variant: 'destructive' })
     setBusy(true)
     try {
-      const d = await lmApi<{ license: LmLicense; customerMessage: string }>('/api/lm/licenses', {
+      const d = await lmApi<{ license: LmLicense; customerMessage: string; email?: LmEmailResult }>('/api/lm/licenses', {
         method: 'POST',
         body: JSON.stringify({
           // مشروع جديد بالاسم اليدوي أو مشروع قائم من القايمة
@@ -212,6 +214,8 @@ export function CreateLicenseDialog({
                   />
                 </div>
               </div>
+              {/* حالة إيميل التفعيل — زى نظام الشيت القديم */}
+              <EmailStatusNote email={created.email} />
               <div className="space-y-2">
                 <Label className="text-xs text-neutral-400">رسالة العميل الجاهزة</Label>
                 <Textarea
@@ -455,7 +459,7 @@ export function RenewDialog({
   const [unit, setUnit] = useState('month')
   const [value, setValue] = useState('1')
   const [busy, setBusy] = useState(false)
-  const [result, setResult] = useState<{ endDate: string; customerMessage: string } | null>(null)
+  const [result, setResult] = useState<{ endDate: string; customerMessage: string; email?: LmEmailResult } | null>(null)
 
   useEffect(() => {
     if (open && license) {
@@ -476,7 +480,7 @@ export function RenewDialog({
     if (!license) return
     setBusy(true)
     try {
-      const d = await lmApi<{ endDate: string; customerMessage: string }>(`/api/lm/licenses/${license.id}`, {
+      const d = await lmApi<{ endDate: string; customerMessage: string; email?: LmEmailResult }>(`/api/lm/licenses/${license.id}`, {
         method: 'PATCH',
         body: JSON.stringify({ action: 'renew', unit, value: Number(value) || 1 }),
       })
@@ -498,11 +502,16 @@ export function RenewDialog({
               <DialogTitle className="flex items-center gap-2 text-emerald-400">
                 <CheckCircle2 className="h-5 w-5" /> تم التجديد
               </DialogTitle>
+              <DialogDescription className="text-neutral-400">
+                انسخ الرسالة وابعتها للعميل — والإيميل الرسمي اتبعت تلقائيًا
+              </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               <p className="rounded-xl border border-neutral-800 bg-neutral-950 px-4 py-3 text-sm">
                 الانتهاء الجديد: <span className="font-black text-emerald-400">{fmtDT(result.endDate)}</span>
               </p>
+              {/* حالة إيميل التجديد */}
+              <EmailStatusNote email={result.email} />
               <div className="space-y-2">
                 <Label className="text-xs text-neutral-400">رسالة العميل الجاهزة</Label>
                 <Textarea

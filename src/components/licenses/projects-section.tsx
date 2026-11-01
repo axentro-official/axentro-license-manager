@@ -14,6 +14,7 @@ import { Textarea } from '@/components/ui/textarea'
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -194,6 +195,9 @@ export default function ProjectsSection({ refreshKey }: { refreshKey: number }) 
         <DialogContent className="border-neutral-800 bg-neutral-900 text-neutral-100 sm:max-w-sm">
           <DialogHeader>
             <DialogTitle>{editing ? 'تعديل المشروع' : 'مشروع جديد'}</DialogTitle>
+            <DialogDescription className="text-neutral-400">
+              المشروع بيحدد البرنامج اللي الترخيص تابع له — واسمه بيظهر في الإيميلات والرسائل
+            </DialogDescription>
           </DialogHeader>
           <div className="space-y-3.5">
             <div className="space-y-1.5">

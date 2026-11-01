@@ -144,8 +144,10 @@ model License {
   deviceScreen  String?
   deviceTz      String?
   deviceLang    String?
+  alertSentAt   DateTime? // تاريخ إرسال إيميل التنبيه (زي عمود alert_sent في الشيت القديم)
   logs          LicenseLog[]
   verifyEvents  VerifyEvent[]
+  emailLogs     EmailLog[]
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 
@@ -194,5 +196,26 @@ model AdminSetting {
   alertPercent Int      @default(20) // نسبة التنبيه قبل الانتهاء من المدة
   adminEmail   String   @default("axentroofficial@gmail.com")
   brandLink    String   @default("https://axentro.site/links.html")
+  // ----- إعدادات البريد الصادر (Gmail App Password) — الباسورد مشفّر AES-256-GCM -----
+  smtpHost     String   @default("smtp.gmail.com")
+  smtpPort     Int      @default(465)
+  smtpUser     String   @default("") // بريد جوجل المُرسِل
+  smtpPass     String   @default("") // App Password مشفّر — مش بيرجع للواجهة أبدًا
   updatedAt    DateTime @updatedAt
+}
+
+// سجل كل إيميل خرج من النظام (زي MailApp في الشيت القديم)
+model EmailLog {
+  id        String   @id @default(cuid())
+  licenseId String?
+  license   License? @relation(fields: [licenseId], references: [id], onDelete: SetNull)
+  kind      String // new | lifetime | renewed | warning | expired | test
+  toEmail   String
+  subject   String
+  status    String // sent | failed | simulated
+  error     String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([licenseId])
 }

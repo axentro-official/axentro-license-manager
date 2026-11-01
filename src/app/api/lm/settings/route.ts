@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { isLmAuthed } from '@/lib/lm-session'
 import { getLmSetting, hashPassword, verifyPassword, isDefaultPassword } from '@/lib/lm'
+import { emailStatusInfo, encryptSecret } from '@/lib/lm-email'
 
 // ============================================================
 // /api/lm/settings
@@ -17,6 +18,7 @@ export async function GET() {
     adminEmail: s.adminEmail,
     brandLink: s.brandLink,
     usingDefaultPassword: isDefaultPassword(s.passwordHash),
+    email: emailStatusInfo(s),
   })
 }
 
@@ -24,7 +26,16 @@ export async function PUT(req: NextRequest) {
   if (!(await isLmAuthed())) return NextResponse.json({ error: 'غير مصرح' }, { status: 401 })
   try {
     const body = await req.json().catch(() => ({}))
-    const data: { alertPercent?: number; adminEmail?: string; brandLink?: string; passwordHash?: string } = {}
+    const data: {
+      alertPercent?: number
+      adminEmail?: string
+      brandLink?: string
+      passwordHash?: string
+      smtpHost?: string
+      smtpPort?: number
+      smtpUser?: string
+      smtpPass?: string
+    } = {}
 
     if (body?.alertPercent !== undefined) {
       const p = Math.floor(Number(body.alertPercent))
@@ -53,6 +64,37 @@ export async function PUT(req: NextRequest) {
       if (next.length < 6)
         return NextResponse.json({ error: 'كلمة المرور الجديدة 6 أحرف على الأقل' }, { status: 400 })
       data.passwordHash = hashPassword(next)
+    }
+
+    // ---------- إعدادات البريد الصادر ----------
+    if (body?.email !== undefined && typeof body.email === 'object') {
+      const em = body.email
+      if (em.smtpHost !== undefined) {
+        const host = String(em.smtpHost).trim()
+        if (host && /\s/.test(host))
+          return NextResponse.json({ error: 'سيرفر SMTP غير صحيح' }, { status: 400 })
+        data.smtpHost = host || 'smtp.gmail.com'
+      }
+      if (em.smtpPort !== undefined) {
+        const p = Math.floor(Number(em.smtpPort))
+        if (!Number.isFinite(p) || p < 1 || p > 65535)
+          return NextResponse.json({ error: 'البورت غير صحيح' }, { status: 400 })
+        data.smtpPort = p
+      }
+      if (em.smtpUser !== undefined) {
+        const u = String(em.smtpUser).trim()
+        if (u && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u))
+          return NextResponse.json({ error: 'بريد المُرسِل غير صحيح' }, { status: 400 })
+        data.smtpUser = u
+      }
+      if (em.smtpPass !== undefined) {
+        const pass = String(em.smtpPass)
+        if (pass === '__CLEAR__') {
+          data.smtpPass = '' // مسح صريح للإعداد
+        } else if (pass) {
+          data.smtpPass = encryptSecret(pass) // يُحفظ مشفّر AES-256-GCM
+        }
+      }
     }
 
     await db.adminSetting.update({ where: { id: 'app' }, data })

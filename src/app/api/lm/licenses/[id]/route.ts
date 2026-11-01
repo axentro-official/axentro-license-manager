@@ -10,6 +10,7 @@ import {
   logActionLabel,
   LM_UNITS,
 } from '@/lib/lm'
+import { sendLicenseEmail, type EmailSendResult } from '@/lib/lm-email'
 
 // ============================================================
 // /api/lm/licenses/[id]
@@ -118,7 +119,8 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
 
       const updated = await db.license.update({
         where: { id },
-        data: { endDate: newEnd, durationUnit: unit, durationValue: newValue, status: 'Active' },
+        // تصفير التنبيه زي الشيت القديم (alert_sent = No) — عشان ينبّه تاني قرب الانتهاء الجديد
+        data: { endDate: newEnd, durationUnit: unit, durationValue: newValue, status: 'Active', alertSentAt: null },
         include: { project: { select: { id: true, name: true } } },
       })
       await addLog(id, 'renewed', `+${value} ${durationLabel(unit, 1)} — الانتهاء الجديد ${newEnd.toISOString()}`)
@@ -131,7 +133,32 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
         value,
         end: newEnd,
       })
-      return NextResponse.json({ ok: true, endDate: newEnd.toISOString(), customerMessage })
+
+      // ---------- إيميل التجديد (نفس sendRenewalEmail القديم) ----------
+      let email: EmailSendResult = { status: 'simulated' }
+      try {
+        email = await sendLicenseEmail(
+          'renewed',
+          {
+            id,
+            key: license.key,
+            clientName: license.clientName,
+            clientEmail: license.clientEmail,
+            startDate: license.startDate,
+            endDate: newEnd,
+            durationUnit: unit,
+            durationValue: newValue,
+            project: { name: license.project.name },
+          },
+          { addedValue: value, addedUnit: unit, newEnd },
+          req.nextUrl.origin
+        )
+      } catch (e) {
+        console.error('[lm/licenses/id] renewal email failed:', e)
+        email = { status: 'failed', error: e instanceof Error ? e.message : 'خطأ غير معروف' }
+      }
+
+      return NextResponse.json({ ok: true, endDate: newEnd.toISOString(), customerMessage, email })
     }
 
     // ---------- إيقاف ----------

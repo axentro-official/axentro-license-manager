@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Badge } from '@/components/ui/badge'
-import { AlertTriangle, BellRing, Copy, ShieldX } from 'lucide-react'
+import { AlertTriangle, BellRing, Copy, MailCheck, ShieldX } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 import { fmtDT, lmApi, type LmLicense, clientMessage } from './lm-shared'
 import { MaskedKey } from './masked-key'
@@ -110,6 +110,15 @@ export default function AlertsSection({ refreshKey }: { refreshKey: number }) {
                         </Badge>
                         <p className="mt-1 text-[10px] text-neutral-400 tnum">{fmtDT(l.endDate)}</p>
                       </div>
+                      {l.alertSentAt ? (
+                        <Badge
+                          variant="outline"
+                          className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                          title={`إيميل التنبيه اتبعت ${fmtDT(l.alertSentAt)}`}
+                        >
+                          <MailCheck className="h-3 w-3" /> اتنبه
+                        </Badge>
+                      ) : null}
                       <Button
                         size="sm"
                         variant="outline"
@@ -151,14 +160,25 @@ export default function AlertsSection({ refreshKey }: { refreshKey: number }) {
                         <MaskedKey value={l.key} className="text-[11px] text-neutral-400" buttonClassName="h-5 w-5" /> — انتهى: {fmtDT(l.endDate)}
                       </p>
                     </div>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="border-red-500/30 text-red-300 hover:bg-red-500/10"
-                      onClick={() => copyWarning(l, 'expired')}
-                    >
-                      <Copy className="h-3.5 w-3.5" /> نسخ رسالة انتهاء
-                    </Button>
+                    <div className="flex items-center gap-3">
+                      {l.alertSentAt ? (
+                        <Badge
+                          variant="outline"
+                          className="gap-1 border-red-500/30 bg-red-500/10 text-red-300"
+                          title={`إشعار الانتهاء اتبعت ${fmtDT(l.alertSentAt)}`}
+                        >
+                          <MailCheck className="h-3 w-3" /> اتنبه
+                        </Badge>
+                      ) : null}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="border-red-500/30 text-red-300 hover:bg-red-500/10"
+                        onClick={() => copyWarning(l, 'expired')}
+                      >
+                        <Copy className="h-3.5 w-3.5" /> نسخ رسالة انتهاء
+                      </Button>
+                    </div>
                   </div>
                 ))
               )}

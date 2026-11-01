@@ -13,6 +13,7 @@ import {
   buildCustomerMessage,
   addLog,
 } from '@/lib/lm'
+import { sendLicenseEmail, type EmailSendResult } from '@/lib/lm-email'
 import type { Prisma } from '@prisma/client'
 
 // ============================================================
@@ -46,6 +47,7 @@ function serialize(l: {
   deviceScreen: string | null
   deviceTz: string | null
   deviceLang: string | null
+  alertSentAt: Date | null
   createdAt: Date
   project: { id: string; name: string }
 }) {
@@ -86,6 +88,7 @@ function serialize(l: {
     deviceScreen: l.deviceScreen,
     deviceTz: l.deviceTz,
     deviceLang: l.deviceLang,
+    alertSentAt: l.alertSentAt?.toISOString() ?? null,
     daysLeft: l.endDate ? left.days : null,
     hoursLeft: l.endDate ? left.hours : null,
     minutesLeft: l.endDate ? left.minutes : null,
@@ -228,7 +231,32 @@ export async function POST(req: NextRequest) {
       end: endDate,
     })
 
-    return NextResponse.json({ license: serialize(created), customerMessage }, { status: 201 })
+    // ---------- إيميل التفعيل (نفس sendNewLicenseEmail / sendLifetimeEmail القديم) ----------
+    // يُرسل للمدير + بريد العميل — وبغير توثيق يُسجّل في سجل الإيميلات (وضع المحاكاة)
+    let email: EmailSendResult = { status: 'simulated' }
+    try {
+      email = await sendLicenseEmail(
+        unit === 'lifetime' ? 'lifetime' : 'new',
+        {
+          id: created.id,
+          key,
+          clientName,
+          clientEmail,
+          startDate,
+          endDate,
+          durationUnit: unit,
+          durationValue: value,
+          project: { name: project.name },
+        },
+        {},
+        req.nextUrl.origin
+      )
+    } catch (e) {
+      console.error('[lm/licenses] license email failed:', e)
+      email = { status: 'failed', error: e instanceof Error ? e.message : 'خطأ غير معروف' }
+    }
+
+    return NextResponse.json({ license: serialize(created), customerMessage, email }, { status: 201 })
   } catch (e) {
     console.error('[lm/licenses] create failed:', e)
     return NextResponse.json({ error: 'حدث خطأ غير متوقع' }, { status: 500 })

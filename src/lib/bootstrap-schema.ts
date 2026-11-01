@@ -146,9 +146,33 @@ const TABLES: string[] = [
     "alertPercent" INTEGER NOT NULL DEFAULT 20,
     "adminEmail" TEXT NOT NULL DEFAULT 'axentroofficial@gmail.com',
     "brandLink" TEXT NOT NULL DEFAULT 'https://axentro.site/links.html',
+    "smtpHost" TEXT NOT NULL DEFAULT 'smtp.gmail.com',
+    "smtpPort" INTEGER NOT NULL DEFAULT 465,
+    "smtpUser" TEXT NOT NULL DEFAULT '',
+    "smtpPass" TEXT NOT NULL DEFAULT '',
     "updatedAt" TIMESTAMP(3) NOT NULL,
     CONSTRAINT "AdminSetting_pkey" PRIMARY KEY ("id")
   )`,
+  `CREATE TABLE IF NOT EXISTS "EmailLog" (
+    "id" TEXT NOT NULL,
+    "licenseId" TEXT,
+    "kind" TEXT NOT NULL,
+    "toEmail" TEXT NOT NULL,
+    "subject" TEXT NOT NULL,
+    "status" TEXT NOT NULL,
+    "error" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "EmailLog_pkey" PRIMARY KEY ("id")
+  )`,
+]
+
+// أعمدة جديدة تُضاف للجداول القائمة بأمان (idempotent) — لقواعد بيانات أُنشئت بنسخة أقدم
+const COLUMN_UPGRADES: string[] = [
+  `ALTER TABLE "License" ADD COLUMN IF NOT EXISTS "alertSentAt" TIMESTAMP(3)`,
+  `ALTER TABLE "AdminSetting" ADD COLUMN IF NOT EXISTS "smtpHost" TEXT NOT NULL DEFAULT 'smtp.gmail.com'`,
+  `ALTER TABLE "AdminSetting" ADD COLUMN IF NOT EXISTS "smtpPort" INTEGER NOT NULL DEFAULT 465`,
+  `ALTER TABLE "AdminSetting" ADD COLUMN IF NOT EXISTS "smtpUser" TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE "AdminSetting" ADD COLUMN IF NOT EXISTS "smtpPass" TEXT NOT NULL DEFAULT ''`,
 ]
 
 const INDEXES: string[] = [
@@ -162,6 +186,8 @@ const INDEXES: string[] = [
   `CREATE INDEX IF NOT EXISTS "LicenseLog_licenseId_idx" ON "LicenseLog"("licenseId")`,
   `CREATE INDEX IF NOT EXISTS "LicenseLog_createdAt_idx" ON "LicenseLog"("createdAt")`,
   `CREATE INDEX IF NOT EXISTS "VerifyEvent_licenseId_createdAt_idx" ON "VerifyEvent"("licenseId", "createdAt")`,
+  `CREATE INDEX IF NOT EXISTS "EmailLog_createdAt_idx" ON "EmailLog"("createdAt")`,
+  `CREATE INDEX IF NOT EXISTS "EmailLog_licenseId_idx" ON "EmailLog"("licenseId")`,
 ]
 
 // المفاتيح الأجنبية — بحماية EXISTS علشان تبقى idempotent بالكامل
@@ -176,6 +202,7 @@ const FOREIGN_KEYS: Array<{ name: string; ddl: string }> = [
   { name: 'License_projectId_fkey', ddl: `ALTER TABLE "License" ADD CONSTRAINT "License_projectId_fkey" FOREIGN KEY ("projectId") REFERENCES "Project"("id") ON DELETE CASCADE ON UPDATE CASCADE` },
   { name: 'LicenseLog_licenseId_fkey', ddl: `ALTER TABLE "LicenseLog" ADD CONSTRAINT "LicenseLog_licenseId_fkey" FOREIGN KEY ("licenseId") REFERENCES "License"("id") ON DELETE CASCADE ON UPDATE CASCADE` },
   { name: 'VerifyEvent_licenseId_fkey', ddl: `ALTER TABLE "VerifyEvent" ADD CONSTRAINT "VerifyEvent_licenseId_fkey" FOREIGN KEY ("licenseId") REFERENCES "License"("id") ON DELETE CASCADE ON UPDATE CASCADE` },
+  { name: 'EmailLog_licenseId_fkey', ddl: `ALTER TABLE "EmailLog" ADD CONSTRAINT "EmailLog_licenseId_fkey" FOREIGN KEY ("licenseId") REFERENCES "License"("id") ON DELETE SET NULL ON UPDATE CASCADE` },
 ]
 
 // فحص سريع: هل الجداول الأساسية موجودة أصلًا؟
@@ -188,6 +215,9 @@ const PROBE_SQL = `SELECT (
   AND to_regclass('public."VerifyEvent"') IS NOT NULL
   AND to_regclass('public."AdminSetting"') IS NOT NULL
   AND to_regclass('public."Project"') IS NOT NULL
+  AND to_regclass('public."EmailLog"') IS NOT NULL
+  AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'License' AND column_name = 'alertSentAt')
+  AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'AdminSetting' AND column_name = 'smtpUser')
 ) AS ok`
 
 async function attemptBootstrap(): Promise<void> {
@@ -195,6 +225,9 @@ async function attemptBootstrap(): Promise<void> {
   if (probe[0]?.ok) return // كل شيء جاهز — تخطّى الإنشاء بالكامل
 
   for (const stmt of TABLES) {
+    await db.$executeRawUnsafe(stmt)
+  }
+  for (const stmt of COLUMN_UPGRADES) {
     await db.$executeRawUnsafe(stmt)
   }
   for (const stmt of INDEXES) {

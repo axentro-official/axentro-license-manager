@@ -1,7 +1,8 @@
-import { NextResponse } from 'next/server'
+import { NextResponse, after } from 'next/server'
 import { db } from '@/lib/db'
 import { isLmAuthed } from '@/lib/lm-session'
 import { getLmSetting, runMaintenance, ensureProjectsSeeded, timeLeftParts, logActionLabel } from '@/lib/lm'
+import { maybeCheckAlerts } from '@/lib/lm-email'
 
 // ============================================================
 // GET /api/lm/overview — إحصائيات لوحة التراخيص
@@ -16,6 +17,12 @@ export async function GET() {
     await ensureProjectsSeeded()
     await runMaintenance()
     const setting = await getLmSetting()
+
+    // فحص التنبيهات تلقائيًا بعد الرد (بخانة اختناق كل 5 دقائق) —
+    // زي زر «فحص وإرسال التنبيهات» في الشيت القديم بس بدون ما تدوس عليه
+    after(async () => {
+      await maybeCheckAlerts()
+    })
 
     const [total, active, suspended, expired, lifetime] = await Promise.all([
       db.license.count(),
@@ -87,6 +94,7 @@ export async function GET() {
           daysLeft: left.days,
           hoursLeft: left.hours,
           minutesLeft: left.minutes,
+          alertSentAt: l.alertSentAt?.toISOString() ?? null,
         }
       }),
       byProject,

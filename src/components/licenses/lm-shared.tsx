@@ -40,6 +40,8 @@ export interface LmLicense {
   deviceScreen: string | null
   deviceTz: string | null
   deviceLang: string | null
+  // تاريخ إرسال إيميل التنبيه التلقائي (زي alert_sent في الشيت القديم)
+  alertSentAt?: string | null
   daysLeft: number | null
   hoursLeft: number | null
   minutesLeft: number | null
@@ -79,6 +81,34 @@ export interface LmLog {
   createdAt: string
   licenseKey?: string | null
   clientName?: string | null
+}
+
+// نتيجة إرسال إيميل من السيرفر (ترجع مع إنشاء/تجديد الترخيص)
+export interface LmEmailResult {
+  status: 'sent' | 'failed' | 'simulated'
+  error?: string
+}
+
+// سجل إيميلات — يظهر في الإعدادات
+export interface LmEmailLog {
+  id: string
+  kind: string
+  kindLabel: string
+  toEmail: string
+  subject: string
+  status: string
+  statusLabel: string
+  error: string | null
+  licenseKey: string | null
+  clientName: string | null
+  createdAt: string
+}
+
+export interface LmEmailInfo {
+  configured: boolean
+  smtpUser: string
+  smtpHost: string
+  smtpPort: number
 }
 
 export interface LmOverview {
@@ -200,6 +230,30 @@ export function StatusBadge({ status, alertDue }: { status: string; alertDue?: b
     <Badge className="border-red-500/30 bg-red-500/10 text-red-400" variant="outline">
       منتهي
     </Badge>
+  )
+}
+
+// ---------- ملاحظة حالة إرسال الإيميل (بعد إنشاء/تجديد ترخيص) ----------
+export function EmailStatusNote({ email }: { email?: LmEmailResult | null }) {
+  if (!email) return null
+  if (email.status === 'sent') {
+    return (
+      <p className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 px-4 py-2.5 text-xs leading-5 text-emerald-300">
+        📧 الإيميل اتبعت بنجاح — للعميل (لو مسجّل بريده) + لإدارة Axentro
+      </p>
+    )
+  }
+  if (email.status === 'failed') {
+    return (
+      <p className="rounded-xl border border-red-500/30 bg-red-500/5 px-4 py-2.5 text-xs leading-5 text-red-300">
+        📧 فشل إرسال الإيميل {email.error ? `— ${email.error}` : ''} — راجع إعدادات البريد
+      </p>
+    )
+  }
+  return (
+    <p className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-2.5 text-xs leading-5 text-amber-300">
+      📧 وضع المحاكاة: البريد الصادر مش مفعّل لسه — السجل اتحفظ. فعّل الإرسال الحقيقي من: الإعدادات ← البريد الإلكتروني
+    </p>
   )
 }
 
