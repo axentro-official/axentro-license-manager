@@ -25,6 +25,7 @@ import {
   lmApi,
   type LmOverview,
 } from './lm-shared'
+import { MaskedKey } from './masked-key'
 
 export default function OverviewSection({
   refreshKey,
@@ -150,8 +151,8 @@ export default function OverviewSection({
                     <p className="truncate text-sm font-bold text-neutral-200">
                       {l.clientName} <span className="text-xs font-normal text-neutral-500">— {l.projectName}</span>
                     </p>
-                    <p className="text-[11px] text-amber-400/90 tnum" dir="ltr">
-                      {l.key}
+                    <p className="text-[11px] text-amber-400/90" dir="ltr">
+                      <MaskedKey value={l.key} className="text-[11px] text-amber-400/90" buttonClassName="h-5 w-5" />
                     </p>
                   </div>
                   <div className="shrink-0 text-left">

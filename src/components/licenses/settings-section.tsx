@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { Loader2, LockKeyhole, Percent, ShieldAlert } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
+import { SecretInput } from '@/components/axentro/secret-input'
 import { lmApi } from './lm-shared'
 
 interface LmSettings {
@@ -185,9 +186,9 @@ export default function SettingsSection({
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label className="text-xs">كلمة المرور الحالية</Label>
-              <Input
-                type="password"
+              <SecretInput
                 dir="ltr"
+                autoComplete="current-password"
                 className="bg-neutral-950 border-neutral-800 text-left"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
@@ -195,9 +196,9 @@ export default function SettingsSection({
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs">الجديدة (6 أحرف على الأقل)</Label>
-              <Input
-                type="password"
+              <SecretInput
                 dir="ltr"
+                autoComplete="new-password"
                 className="bg-neutral-950 border-neutral-800 text-left"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
@@ -205,9 +206,9 @@ export default function SettingsSection({
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs">تأكيد الجديدة</Label>
-              <Input
-                type="password"
+              <SecretInput
                 dir="ltr"
+                autoComplete="new-password"
                 className="bg-neutral-950 border-neutral-800 text-left"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}

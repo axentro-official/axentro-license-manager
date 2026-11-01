@@ -1,27 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Cairo, Outfit, Inter } from "next/font/google";
+import { preload } from "react-dom";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
-const cairo = Cairo({
-  variable: "--font-cairo",
-  subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
-});
-
-// خط العناوين والهوية الرسمي لموقع axentro.site
-const outfit = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-});
-
-// خط النصوص اللاتينية الرسمي لموقع axentro.site
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
+// الخطوط الرسمية مستضافة محليًا (public/fonts) — بدون اعتماد على Google Fonts
+// تعريفات @font-face و --font-* موجودة في globals.css
+preload("/fonts/cairo-arabic.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+preload("/fonts/cairo-latin.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+preload("/fonts/outfit-latin.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+preload("/fonts/inter-latin.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
 
 export const metadata: Metadata = {
   title: "Axentro — منصة إدارة الطوابير والتراخيص الذكية",
@@ -53,9 +40,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
-      <body
-        className={`${cairo.variable} ${outfit.variable} ${inter.variable} font-sans antialiased bg-background text-foreground`}
-      >
+      <body className="font-sans antialiased bg-background text-foreground">
         {children}
         <Toaster />
       </body>

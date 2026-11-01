@@ -178,9 +178,22 @@ const FOREIGN_KEYS: Array<{ name: string; ddl: string }> = [
   { name: 'VerifyEvent_licenseId_fkey', ddl: `ALTER TABLE "VerifyEvent" ADD CONSTRAINT "VerifyEvent_licenseId_fkey" FOREIGN KEY ("licenseId") REFERENCES "License"("id") ON DELETE CASCADE ON UPDATE CASCADE` },
 ]
 
-let ready: Promise<void> | null = null
+// فحص سريع: هل الجداول الأساسية موجودة أصلًا؟
+// استعلام واحد رخيص بدل ~30 أمر إنشاء في كل بارد تشغيل —
+// هذا يقلّص زمن أول طلب على Neon (سكون/إيقاظ) كثيرًا ويمنع
+// أخطاء المهلة (500) التي ظهرت أول تشغيل على الإنتاج.
+const PROBE_SQL = `SELECT (
+  to_regclass('public."License"') IS NOT NULL
+  AND to_regclass('public."LicenseLog"') IS NOT NULL
+  AND to_regclass('public."VerifyEvent"') IS NOT NULL
+  AND to_regclass('public."AdminSetting"') IS NOT NULL
+  AND to_regclass('public."Project"') IS NOT NULL
+) AS ok`
 
-async function runBootstrap(): Promise<void> {
+async function attemptBootstrap(): Promise<void> {
+  const probe = await db.$queryRawUnsafe<Array<{ ok: boolean }>>(PROBE_SQL)
+  if (probe[0]?.ok) return // كل شيء جاهز — تخطّى الإنشاء بالكامل
+
   for (const stmt of TABLES) {
     await db.$executeRawUnsafe(stmt)
   }
@@ -193,15 +206,32 @@ async function runBootstrap(): Promise<void> {
       fk.name
     )
     if (!exists[0]?.n) {
-      await db.$executeRawUnsafe(fk.ddl)
+      try {
+        await db.$executeRawUnsafe(fk.ddl)
+      } catch (e) {
+        // سباق تهيئة متزامن (خادمان أنشأا القيد معًا) — آمن التجاهل
+        if (!String(e).includes('already exists')) throw e
+      }
     }
   }
 }
 
+/** إعادة محاولة واحدة بعد مهلة قصيرة — ترعى حالة استيقاظ Neon البطيء */
+async function withRetry(): Promise<void> {
+  try {
+    await attemptBootstrap()
+  } catch {
+    await new Promise((r) => setTimeout(r, 1500))
+    await attemptBootstrap() // لو فشلت الثانية نُرمي الخطأ الحقيقي
+  }
+}
+
+let ready: Promise<void> | null = null
+
 /** يضمن وجود كل جداول التطبيق — يُنفَّذ مرة واحدة لكل عملية */
 export function ensureSchema(): Promise<void> {
   if (!ready) {
-    ready = runBootstrap().catch((e) => {
+    ready = withRetry().catch((e) => {
       ready = null // اسمح بمحاولة جديدة في الطلب التالي عند الفشل
       console.error('[bootstrap-schema] failed:', e)
       throw e

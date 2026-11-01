@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge'
 import { AlertTriangle, BellRing, Copy, ShieldX } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 import { fmtDT, lmApi, type LmLicense, clientMessage } from './lm-shared'
+import { MaskedKey } from './masked-key'
 import { timeLeftParts } from '@/lib/lm-messages'
 
 interface AlertsData {
@@ -98,8 +99,8 @@ export default function AlertsSection({ refreshKey }: { refreshKey: number }) {
                         {l.clientName}
                         <span className="ml-2 text-xs font-normal text-neutral-500">{l.projectName}</span>
                       </p>
-                      <p className="text-[11px] text-neutral-500 tnum" dir="ltr">
-                        {l.key}
+                      <p className="text-[11px] text-neutral-500" dir="ltr">
+                        <MaskedKey value={l.key} className="text-[11px] text-neutral-500" buttonClassName="h-5 w-5" />
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
@@ -146,8 +147,8 @@ export default function AlertsSection({ refreshKey }: { refreshKey: number }) {
                         {l.clientName}
                         <span className="ml-2 text-xs font-normal text-neutral-500">{l.projectName}</span>
                       </p>
-                      <p className="text-[11px] text-neutral-500 tnum" dir="ltr">
-                        {l.key} — انتهى: {fmtDT(l.endDate)}
+                      <p className="text-[11px] text-neutral-500" dir="ltr">
+                        <MaskedKey value={l.key} className="text-[11px] text-neutral-500" buttonClassName="h-5 w-5" /> — انتهى: {fmtDT(l.endDate)}
                       </p>
                     </div>
                     <Button

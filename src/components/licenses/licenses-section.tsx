@@ -47,6 +47,7 @@ import {
   type LmLicense,
   type LmProject,
 } from './lm-shared'
+import { MaskedKey } from './masked-key'
 import {
   CreateLicenseDialog,
   DeleteLicenseDialog,
@@ -319,15 +320,12 @@ export default function LicensesSection({ refreshKey }: { refreshKey: number }) 
                       className="border-b border-neutral-900/80 transition-colors hover:bg-neutral-900/60"
                     >
                       <td className="px-4 py-3">
-                        <button
-                          type="button"
-                          onClick={() => setDetailsTarget(l)}
-                          className="tnum text-xs font-bold text-ax-accent hover:text-ax-accent-dark"
-                          dir="ltr"
-                          title="عرض التفاصيل"
-                        >
-                          {l.key}
-                        </button>
+                        <MaskedKey
+                          value={l.key}
+                          onLabelClick={() => setDetailsTarget(l)}
+                          labelTitle="عرض التفاصيل"
+                          className="text-xs font-bold text-ax-accent hover:text-ax-accent-dark"
+                        />
                       </td>
                       <td className="px-4 py-3">
                         <p className="max-w-36 truncate font-bold text-neutral-200">{l.clientName}</p>

@@ -86,14 +86,13 @@ export function normalizeKey(key: string): string {
 // ---------- الإعدادات (سجل واحد) ----------
 export async function getLmSetting() {
   await dbReady()
-  let s = await db.adminSetting.findUnique({ where: { id: 'app' } })
-  if (!s) {
+  // upsert يمنع سباق أول إنشاء (طلبان متوازيان → خطأ unique)
+  return db.adminSetting.upsert({
+    where: { id: 'app' },
+    update: {},
     // كلمة المرور الافتراضية الموروثة من نظام Google Sheets القديم
-    s = await db.adminSetting.create({
-      data: { id: 'app', passwordHash: hashPassword('ZG2026@'), alertPercent: 20 },
-    })
-  }
-  return s
+    create: { id: 'app', passwordHash: hashPassword('ZG2026@'), alertPercent: 20 },
+  })
 }
 
 export function isDefaultPassword(storedHash: string): boolean {
@@ -104,18 +103,23 @@ export function isDefaultPassword(storedHash: string): boolean {
 export async function ensureProjectsSeeded(): Promise<void> {
   const count = await db.project.count()
   if (count > 0) return
-  await db.project.createMany({
-    data: [
-      {
-        name: 'زجاجه هوم (ZOGAGA HOME)',
-        description: 'برنامج إدارة الزجاج والأبواب — أول مشروع قديم (تراخيصه القديمة بمفتاح ZG-)',
-      },
-      {
-        name: 'Axentro Queue — نظام الطوابير',
-        description: 'منصة إدارة الطوابير والحجز اللحظي الذكي للعيادات والمختبرات',
-      },
-    ],
-  })
+  try {
+    await db.project.createMany({
+      data: [
+        {
+          name: 'زجاجه هوم (ZOGAGA HOME)',
+          description: 'برنامج إدارة الزجاج والأبواب — أول مشروع قديم (تراخيصه القديمة بمفتاح ZG-)',
+        },
+        {
+          name: 'Axentro Queue — نظام الطوابير',
+          description: 'منصة إدارة الطوابير والحجز اللحظي الذكي للعيادات والمختبرات',
+        },
+      ],
+    })
+  } catch (e) {
+    // سباق مع تهيئة متزامنة من خادم آخر — المشاريع أُنشئت بالفعل
+    if (!String(e).includes('Unique constraint')) throw e
+  }
 }
 
 // ---------- الصيانة: تحويل المنتهية تلقائيًا + تنظيف سجل التحققات ----------

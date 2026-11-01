@@ -67,6 +67,7 @@ import {
   type LmProject,
   type LmVerifyEvent,
 } from './lm-shared'
+import { MaskedKey } from './masked-key'
 
 // ============================================================
 // إنشاء ترخيص جديد
@@ -198,9 +199,10 @@ export function CreateLicenseDialog({
             <div className="space-y-4">
               <div className="rounded-xl border border-ax-accent/30 bg-ax-accent/5 p-4 text-center">
                 <p className="text-[11px] text-neutral-500 mb-1">مفتاح الترخيص — باسم Axentro</p>
-                <p className="text-xl font-black tracking-widest text-ax-accent tnum" dir="ltr">
-                  {created.license.key}
-                </p>
+                <MaskedKey
+                  value={created.license.key}
+                  className="text-xl font-black tracking-widest text-ax-accent"
+                />
                 <div className="mt-3 flex justify-center">
                   <CopyBtn
                     value={created.license.key}
@@ -531,7 +533,7 @@ export function RenewDialog({
                 <CalendarIcon /> تجديد الترخيص
               </DialogTitle>
               <DialogDescription className="text-neutral-500">
-                {license?.clientName} — <span dir="ltr" className="tnum text-neutral-400">{license?.key}</span>
+                {license?.clientName} — <MaskedKey value={license?.key ?? ''} className="tnum text-neutral-400" />
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
@@ -674,9 +676,10 @@ export function DetailsSheet({
           <div className="mt-5 space-y-5">
             {/* المفتاح والحالة */}
             <div className="rounded-xl border border-ax-accent/30 bg-ax-accent/5 p-4 text-center">
-              <p className="text-lg font-black tracking-widest text-ax-accent tnum" dir="ltr">
-                {license.key}
-              </p>
+              <MaskedKey
+                value={license.key}
+                className="text-lg font-black tracking-widest text-ax-accent"
+              />
               <div className="mt-2 flex items-center justify-center gap-2">
                 <StatusBadge status={license.status} alertDue={license.alertDue} />
                 <CopyBtn value={license.key} size="icon" className="h-7 w-7" />
@@ -1083,9 +1086,10 @@ export function DeleteLicenseDialog({
           <AlertDialogTitle>حذف الترخيص نهائيًا؟</AlertDialogTitle>
           <AlertDialogDescription className="text-neutral-400 leading-6">
             سيتم حذف الترخيص{' '}
-            <span className="font-bold text-neutral-200 tnum" dir="ltr">
-              {license?.key}
-            </span>{' '}
+            <MaskedKey
+              value={license?.key ?? ''}
+              className="font-bold text-neutral-200"
+            />{' '}
             ({license?.clientName}) وسيتوقف العمل به فورًا. لا يمكن التراجع — الأفضل استخدام «إيقاف» إذا كان مجرد نزاع.
           </AlertDialogDescription>
         </AlertDialogHeader>

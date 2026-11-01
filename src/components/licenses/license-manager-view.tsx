@@ -8,7 +8,6 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   BellRing,
@@ -24,6 +23,7 @@ import {
 import { lmApi } from './lm-shared'
 import AxentroFooter from '@/components/axentro/footer'
 import Wordmark from '@/components/axentro/wordmark'
+import { SecretInput } from '@/components/axentro/secret-input'
 import OverviewSection from './overview-section'
 import LicensesSection from './licenses-section'
 import ProjectsSection from './projects-section'
@@ -226,9 +226,8 @@ function LoginView({ onLogin }: { onLogin: () => void }) {
               <label htmlFor="lm-pass" className="text-sm font-bold text-neutral-200">
                 كلمة مرور المدير
               </label>
-              <Input
+              <SecretInput
                 id="lm-pass"
-                type="password"
                 dir="ltr"
                 autoComplete="current-password"
                 className="h-11 border-white/10 bg-black/40 text-center text-lg tracking-widest"

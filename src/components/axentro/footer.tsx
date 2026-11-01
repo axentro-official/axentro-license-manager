@@ -18,6 +18,9 @@ import Image from 'next/image'
 
 const AXENTRO_LINKS_URL = 'https://axentro.site/links.html'
 
+// سنة الحقوق تتحدث تلقائيًا حسب السنة الحالية
+const CURRENT_YEAR = new Date().getFullYear()
+
 export default function AxentroFooter({ qr = false }: { qr?: boolean }) {
   return (
     <footer
@@ -27,7 +30,7 @@ export default function AxentroFooter({ qr = false }: { qr?: boolean }) {
       {/* سطر الحقوق الرسمي — مطابق للفوتر الرسمي حرفيًا */}
       <p className="font-display text-[13px] tracking-wide text-neutral-400 sm:text-sm" dir="ltr">
         Axentro – All Rights Reserved · Powered By{' '}
-        <span className="font-bold text-ax-accent">Axentro</span> 2024 ©
+        <span className="font-bold text-ax-accent">Axentro</span> {CURRENT_YEAR} ©
       </p>
 
       {/* كتلة QR — لبرامج العملاء فقط (تُخفى في لوحة المالك) */}
