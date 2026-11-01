@@ -90,7 +90,7 @@ export async function getLmSetting() {
   return db.adminSetting.upsert({
     where: { id: 'app' },
     update: {},
-    // كلمة المرور الافتراضية الموروثة من نظام Google Sheets القديم
+    // كلمة المرور الافتراضية لأول تشغيل — يُستحسن تغييرها من تبويب الرئيسية
     create: { id: 'app', passwordHash: hashPassword('ZG2026@'), alertPercent: 20 },
   })
 }
@@ -152,8 +152,6 @@ export function logActionLabel(action: string): string {
       return 'تحقق ناجح'
     case 'alerted':
       return 'تنبيه العميل'
-    case 'imported':
-      return 'استيراد'
     case 'edited':
       return 'تعديل بيانات'
     default:

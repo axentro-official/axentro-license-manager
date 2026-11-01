@@ -2,7 +2,7 @@
 
 // ============================================================
 // لوحة التراخيص — نوافذ الحوار
-// إنشاء ترخيص / تجديد / تفاصيل وسجل / استيراد من Google Sheets
+// إنشاء ترخيص / تجديد / تفاصيل وسجل
 // ============================================================
 
 import { useEffect, useMemo, useState } from 'react'
@@ -38,9 +38,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { Badge } from '@/components/ui/badge'
 import {
-  AlertTriangle,
   CheckCircle2,
   Fingerprint,
   KeyRound,
@@ -48,7 +46,6 @@ import {
   Mail,
   MessageSquareText,
   MonitorSmartphone,
-  Upload,
 } from 'lucide-react'
 import { computeEndDate, durationLabel, LM_UNITS, UNIT_LABELS } from '@/lib/lm-messages'
 import { useToast } from '@/hooks/use-toast'
@@ -396,15 +393,21 @@ export function CreateLicenseDialog({
                 </div>
                 <div className="space-y-1.5">
                   <Label>العدد</Label>
-                  <Input
-                    type="number"
-                    min={1}
-                    dir="ltr"
-                    disabled={unit === 'lifetime'}
-                    className="bg-neutral-950 border-neutral-800 text-left disabled:opacity-40"
-                    value={unit === 'lifetime' ? '∞' : value}
-                    onChange={(e) => setValue(e.target.value)}
-                  />
+                  {/* ملاحظة: مدى الحياة بنعرض عنصر عرض مش حقل رقم — لأن قيمة "∞" في input من نوع number بترمي تحذير في الكونسول */}
+                  {unit === 'lifetime' ? (
+                    <div className="flex h-9 items-center gap-2 rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-400">
+                      ♾️ بلا عدد — مدى الحياة
+                    </div>
+                  ) : (
+                    <Input
+                      type="number"
+                      min={1}
+                      dir="ltr"
+                      className="bg-neutral-950 border-neutral-800 text-left"
+                      value={value}
+                      onChange={(e) => setValue(e.target.value)}
+                    />
+                  )}
                 </div>
               </div>
               <div className="space-y-1.5">
@@ -912,147 +915,6 @@ function VerifyResultBadge({ result }: { result: string }) {
     <span className="inline-flex items-center gap-1 rounded-full border border-red-500/30 bg-red-500/10 px-2 py-0.5 text-[10px] font-bold text-red-400">
       🛑 منتهي
     </span>
-  )
-}
-
-// ============================================================
-// استيراد تراخيص قديمة من Google Sheets
-// ============================================================
-export function ImportDialog({
-  open,
-  onOpenChange,
-  projects,
-  onImported,
-}: {
-  open: boolean
-  onOpenChange: (v: boolean) => void
-  projects: LmProject[]
-  onImported: () => void
-}) {
-  const { toast } = useToast()
-  const [projectId, setProjectId] = useState('')
-  const [text, setText] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [result, setResult] = useState<{ imported: number; skipped: Array<{ row: string; reason: string }> } | null>(null)
-
-  useEffect(() => {
-    if (open) {
-      setProjectId(projects[0]?.id ?? '')
-      setText('')
-      setResult(null)
-    }
-  }, [open])
-
-  const submit = async () => {
-    if (!projectId) return toast({ title: 'اختر المشروع', variant: 'destructive' })
-    if (!text.trim()) return toast({ title: 'الصق بيانات التراخيص', variant: 'destructive' })
-    setBusy(true)
-    try {
-      const d = await lmApi<{ imported: number; skipped: Array<{ row: string; reason: string }> }>(
-        '/api/lm/licenses/import',
-        { method: 'POST', body: JSON.stringify({ projectId, text }) }
-      )
-      setResult(d)
-      onImported()
-    } catch (e) {
-      toast({ title: e instanceof Error ? e.message : 'خطأ', variant: 'destructive' })
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="border-neutral-800 bg-neutral-900 text-neutral-100 sm:max-w-lg max-h-[92vh] overflow-y-auto nice-scroll">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Upload className="h-5 w-5 text-ax-accent" /> استيراد التراخيص القديمة
-          </DialogTitle>
-          <DialogDescription className="text-neutral-400 leading-6">
-            افتح شيت Google القديم، ظلّل الصفوف وانسخها، والصقها هنا كما هي. الأعمدة المتوقعة بنفس ترتيب الشيت:
-            <span className="block mt-1 text-[11px] text-neutral-400" dir="ltr">
-              license_key | client_name | client_email | start_date | duration_value | duration_unit | end_date | status | notes | … | device_fp
-            </span>
-          </DialogDescription>
-        </DialogHeader>
-
-        {result ? (
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-4 py-3 text-sm">
-              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-              تم استيراد <span className="font-black text-emerald-400 tnum">{result.imported}</span> ترخيص
-              {result.skipped.length > 0 ? (
-                <Badge variant="outline" className="border-ax-accent/30 text-ax-accent">
-                  تم تجاهل {result.skipped.length}
-                </Badge>
-              ) : null}
-            </div>
-            {result.skipped.length > 0 ? (
-              <div className="max-h-40 overflow-y-auto nice-scroll rounded-xl border border-neutral-800 bg-neutral-950 p-3 space-y-1">
-                {result.skipped.map((s, i) => (
-                  <p key={i} className="text-[11px] text-neutral-400" dir="auto">
-                    <span className="text-amber-500">•</span> {s.row} — {s.reason}
-                  </p>
-                ))}
-              </div>
-            ) : null}
-            <Button
-              className="w-full bg-ax-accent text-ax-btn-text hover:bg-ax-accent-dark font-bold"
-              onClick={() => onOpenChange(false)}
-            >
-              تم
-            </Button>
-          </div>
-        ) : (
-          <>
-            <div className="space-y-3.5">
-              <div className="space-y-1.5">
-                <Label>المشروع التابع له التراخيص المستوردة</Label>
-                <Select value={projectId} onValueChange={setProjectId}>
-                  <SelectTrigger className="bg-neutral-950 border-neutral-800">
-                    <SelectValue placeholder="اختر المشروع" />
-                  </SelectTrigger>
-                  <SelectContent className="border-neutral-800 bg-neutral-900 text-neutral-100">
-                    {projects.map((p) => (
-                      <SelectItem key={p.id} value={p.id}>
-                        {p.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label>الصق الصفوف هنا (TSV أو CSV)</Label>
-                <Textarea
-                  dir="ltr"
-                  rows={8}
-                  className="bg-neutral-950 border-neutral-800 text-left font-mono text-[11px]"
-                  placeholder={'ZG-ABC12345\tصيدلية النور\nنور@example.com\t10-01-2026 02:30:00 PM\t6\tmonth\t10-07-2026 02:30:00 PM\tActive'}
-                  value={text}
-                  onChange={(e) => setText(e.target.value)}
-                />
-                <p className="flex items-start gap-1.5 text-[11px] leading-5 text-neutral-400">
-                  <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-amber-500" />
-                  التراخيص القديمة (ZG-…) هتفضل شغالة زي ما هي — الجديدة بس اللي هتتولد باسم AX-. لو المفتاح موجود مسبقًا هيتجاهل تلقائيًا.
-                </p>
-              </div>
-            </div>
-            <DialogFooter className="gap-2">
-              <Button variant="ghost" onClick={() => onOpenChange(false)} className="text-neutral-400">
-                إلغاء
-              </Button>
-              <Button
-                onClick={() => void submit()}
-                disabled={busy || !text.trim()}
-                className="bg-ax-accent text-ax-btn-text hover:bg-ax-accent-dark font-bold"
-              >
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : 'استيراد'}
-              </Button>
-            </DialogFooter>
-          </>
-        )}
-      </DialogContent>
-    </Dialog>
   )
 }
 

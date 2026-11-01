@@ -224,27 +224,6 @@ export default function ApiDocsSection() {
           </p>
         </CardContent>
       </Card>
-
-      {/* الهجرة من Google Script */}
-      <Card className="border-neutral-800 bg-neutral-900/50">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-extrabold text-neutral-200">الترحيل من نظام Google Sheets القديم</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2 text-sm leading-7 text-neutral-400">
-          <p>
-            <span className="font-bold text-ax-accent">1.</span> من تبويب «التراخيص» اضغط «استيراد قديم» والصق صفوف
-            الشيت القديم (هتتفهم تلقائيًا بنفس ترتيب الأعمدة، ومنها بصمة الجهاز المقفول عليها).
-          </p>
-          <p>
-            <span className="font-bold text-ax-accent">2.</span> في كود برنامجك القديم (مثل زجاجه هوم) غيّر رابط
-            التحقق من رابط script.google.com إلى رابط التحقق الموحد هنا — نفس منطق status والحقول.
-          </p>
-          <p>
-            <span className="font-bold text-ax-accent">3.</span> التراخيص القديمة (ZG-) تفضل شغالة زي ما هي، وكل
-            ترخيص جديد هيخرج بالبادئة الموحدة <span className="font-bold text-ax-accent" dir="ltr">AX-</span>.
-          </p>
-        </CardContent>
-      </Card>
     </div>
   )
 }

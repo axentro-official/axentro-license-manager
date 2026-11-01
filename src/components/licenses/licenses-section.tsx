@@ -34,7 +34,6 @@ import {
   Plus,
   RefreshCw,
   Trash2,
-  Upload,
 } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 import {
@@ -52,7 +51,6 @@ import {
   CreateLicenseDialog,
   DeleteLicenseDialog,
   DetailsSheet,
-  ImportDialog,
   RenewDialog,
 } from './license-dialogs'
 
@@ -77,7 +75,6 @@ export default function LicensesSection({ refreshKey }: { refreshKey: number }) 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const [createOpen, setCreateOpen] = useState(false)
-  const [importOpen, setImportOpen] = useState(false)
   const [renewTarget, setRenewTarget] = useState<LmLicense | null>(null)
   const [detailsTarget, setDetailsTarget] = useState<LmLicense | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<LmLicense | null>(null)
@@ -174,14 +171,6 @@ export default function LicensesSection({ refreshKey }: { refreshKey: number }) 
           >
             <Plus className="h-4 w-4" /> ترخيص جديد
           </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            className="border-neutral-700 text-neutral-300 hover:bg-neutral-800"
-            onClick={() => setImportOpen(true)}
-          >
-            استيراد قديم
-          </Button>
           <a href="/api/lm/licenses/export" download>
             <Button
               size="sm"
@@ -265,20 +254,12 @@ export default function LicensesSection({ refreshKey }: { refreshKey: number }) 
                 <>
                   <p className="text-sm font-bold text-neutral-400">مفيش تراخيص محفوظة لسه</p>
                   <p className="mt-1 text-xs text-neutral-400">
-                    استورد التراخيص الحقيقية من شيت Google القديم — أو أنشئ ترخيص جديد باسم AX-
+                    أنشئ أول ترخيص جديد باسم AX- وهتلاقيه هنا على طول
                   </p>
                   <div className="mt-4 flex flex-wrap justify-center gap-2">
                     <Button
                       size="sm"
                       className="bg-ax-accent text-ax-btn-text hover:bg-ax-accent-dark font-bold"
-                      onClick={() => setImportOpen(true)}
-                    >
-                      <Upload className="h-4 w-4" /> استيراد من Google Sheets
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="border-neutral-700 text-neutral-300 hover:bg-neutral-800"
                       onClick={() => setCreateOpen(true)}
                     >
                       <Plus className="h-4 w-4" /> ترخيص جديد
@@ -456,7 +437,6 @@ export default function LicensesSection({ refreshKey }: { refreshKey: number }) 
         projects={projects}
         onCreated={reload}
       />
-      <ImportDialog open={importOpen} onOpenChange={setImportOpen} projects={projects} onImported={reload} />
       <RenewDialog
         license={renewTarget}
         open={!!renewTarget}
