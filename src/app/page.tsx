@@ -32,7 +32,7 @@ export default function Home() {
       <div className="ax-glow flex min-h-screen flex-col items-center justify-center bg-ax-black text-neutral-100">
         <div className="mb-6 text-center">
           <Wordmark textSize="text-3xl" iconSize="h-8 w-8" />
-          <p className="mt-2 text-sm text-neutral-500">لوحة إدارة التراخيص</p>
+          <p className="mt-2 text-sm text-neutral-400">لوحة إدارة التراخيص</p>
         </div>
         <Loader2 className="h-6 w-6 animate-spin text-ax-accent/70" />
       </div>

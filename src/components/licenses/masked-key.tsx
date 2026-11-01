@@ -64,7 +64,7 @@ export function MaskedKey({
         aria-pressed={shown}
         title={title ?? (shown ? 'إخفاء المفتاح' : 'إظهار المفتاح')}
         className={cn(
-          'inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-neutral-500 outline-none transition-colors hover:text-ax-accent focus-visible:text-ax-accent',
+          'inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-neutral-400 outline-none transition-colors hover:text-ax-accent focus-visible:text-ax-accent',
           buttonClassName
         )}
       >

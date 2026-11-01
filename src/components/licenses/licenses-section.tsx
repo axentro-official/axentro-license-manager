@@ -162,7 +162,7 @@ export default function LicensesSection({ refreshKey }: { refreshKey: number }) 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-neutral-100">التراخيص</h1>
-          <p className="text-sm text-neutral-500 mt-1">
+          <p className="text-sm text-neutral-400 mt-1">
             {total} ترخيص — مفاتيح موحدة باسم Axentro مع قفل بصمة الجهاز
           </p>
         </div>
@@ -260,11 +260,11 @@ export default function LicensesSection({ refreshKey }: { refreshKey: number }) 
             </div>
           ) : items.length === 0 ? (
             <div className="py-14 text-center">
-              <KeyRound className="mx-auto mb-3 h-10 w-10 text-neutral-700" />
+              <KeyRound className="mx-auto mb-3 h-10 w-10 text-neutral-400" />
               {total === 0 ? (
                 <>
                   <p className="text-sm font-bold text-neutral-400">مفيش تراخيص محفوظة لسه</p>
-                  <p className="mt-1 text-xs text-neutral-600">
+                  <p className="mt-1 text-xs text-neutral-400">
                     استورد التراخيص الحقيقية من شيت Google القديم — أو أنشئ ترخيص جديد باسم AX-
                   </p>
                   <div className="mt-4 flex flex-wrap justify-center gap-2">
@@ -287,7 +287,7 @@ export default function LicensesSection({ refreshKey }: { refreshKey: number }) 
                 </>
               ) : (
                 <>
-                  <p className="text-sm text-neutral-500">مفيش تراخيص مطابقة للفلترة الحالية</p>
+                  <p className="text-sm text-neutral-400">مفيش تراخيص مطابقة للفلترة الحالية</p>
                   <Button
                     size="sm"
                     className="mt-4 bg-ax-accent text-ax-btn-text hover:bg-ax-accent-dark font-bold"
@@ -302,7 +302,7 @@ export default function LicensesSection({ refreshKey }: { refreshKey: number }) 
             <div className="overflow-x-auto nice-scroll">
               <table className="w-full min-w-[880px] text-sm">
                 <thead>
-                  <tr className="border-b border-neutral-800 text-right text-[11px] text-neutral-500">
+                  <tr className="border-b border-neutral-800 text-right text-[11px] text-neutral-400">
                     <th className="px-4 py-3 font-bold">المفتاح</th>
                     <th className="px-4 py-3 font-bold">العميل</th>
                     <th className="px-4 py-3 font-bold">المشروع</th>
@@ -330,7 +330,7 @@ export default function LicensesSection({ refreshKey }: { refreshKey: number }) 
                       <td className="px-4 py-3">
                         <p className="max-w-36 truncate font-bold text-neutral-200">{l.clientName}</p>
                         {l.clientEmail ? (
-                          <p className="max-w-36 truncate text-[10px] text-neutral-600" dir="ltr">
+                          <p className="max-w-36 truncate text-[10px] text-neutral-400" dir="ltr">
                             {l.clientEmail}
                           </p>
                         ) : null}
@@ -344,7 +344,7 @@ export default function LicensesSection({ refreshKey }: { refreshKey: number }) 
                           {l.endDate ? fmtDT(l.endDate) : 'غير محدود ♾️'}
                         </p>
                         {l.status === 'Active' && l.endDate ? (
-                          <p className="text-[10px] text-neutral-600">متبقي {leftText(l)}</p>
+                          <p className="text-[10px] text-neutral-400">متبقي {leftText(l)}</p>
                         ) : null}
                       </td>
                       <td className="px-4 py-3">
@@ -366,13 +366,13 @@ export default function LicensesSection({ refreshKey }: { refreshKey: number }) 
                               <p className="text-[10px] text-neutral-400">📍 {locationLine(l)}</p>
                             ) : null}
                             {l.deviceIp ? (
-                              <p className="tnum text-[10px] text-neutral-600" dir="ltr">
+                              <p className="tnum text-[10px] text-neutral-400" dir="ltr">
                                 {l.deviceIp}
                               </p>
                             ) : null}
                           </div>
                         ) : (
-                          <span className="text-[11px] text-neutral-600">—</span>
+                          <span className="text-[11px] text-neutral-400">—</span>
                         )}
                       </td>
                       <td className="px-4 py-3 text-center">
@@ -432,7 +432,7 @@ export default function LicensesSection({ refreshKey }: { refreshKey: number }) 
               >
                 السابق
               </Button>
-              <span className="text-xs text-neutral-500 tnum">
+              <span className="text-xs text-neutral-400 tnum">
                 صفحة {page} من {pages}
               </span>
               <Button

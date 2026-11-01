@@ -39,7 +39,7 @@ const SecretInput = React.forwardRef<HTMLInputElement, SecretInputProps>(
           aria-label={visible ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
           aria-pressed={visible}
           title={visible ? 'إخفاء' : 'إظهار'}
-          className="absolute inset-y-0 end-0 flex w-11 cursor-pointer items-center justify-center text-neutral-500 outline-none transition-colors hover:text-ax-accent focus-visible:text-ax-accent disabled:cursor-not-allowed disabled:opacity-50"
+          className="absolute inset-y-0 end-0 flex w-11 cursor-pointer items-center justify-center text-neutral-400 outline-none transition-colors hover:text-ax-accent focus-visible:text-ax-accent disabled:cursor-not-allowed disabled:opacity-50"
           disabled={props.disabled}
         >
           {visible ? (

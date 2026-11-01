@@ -119,7 +119,7 @@ export default function ProjectsSection({ refreshKey }: { refreshKey: number }) 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-neutral-100">المشاريع</h1>
-          <p className="text-sm text-neutral-500 mt-1">
+          <p className="text-sm text-neutral-400 mt-1">
             كل برامجك خاضعة لاسم Axentro — الترخيص نفسه موحّد بغض النظر عن المشروع
           </p>
         </div>
@@ -152,7 +152,7 @@ export default function ProjectsSection({ refreshKey }: { refreshKey: number }) 
                     </div>
                     <div className="min-w-0">
                       <p className="truncate font-extrabold text-neutral-100">{p.name}</p>
-                      <p className="text-[11px] text-neutral-600">
+                      <p className="text-[11px] text-neutral-400">
                         أُضيف {fmtD(p.createdAt)}
                       </p>
                     </div>
@@ -173,7 +173,7 @@ export default function ProjectsSection({ refreshKey }: { refreshKey: number }) 
                   </div>
                 </div>
                 {p.description ? (
-                  <p className="mt-3 line-clamp-2 text-xs leading-6 text-neutral-500">{p.description}</p>
+                  <p className="mt-3 line-clamp-2 text-xs leading-6 text-neutral-400">{p.description}</p>
                 ) : null}
                 <div className="mt-4 flex gap-4 border-t border-neutral-800/70 pt-3 text-xs">
                   <span className="text-neutral-400">
@@ -207,7 +207,7 @@ export default function ProjectsSection({ refreshKey }: { refreshKey: number }) 
             </div>
             <div className="space-y-1.5">
               <Label>
-                وصف <span className="text-neutral-600 font-normal">(اختياري)</span>
+                وصف <span className="text-neutral-400 font-normal">(اختياري)</span>
               </Label>
               <Textarea
                 rows={3}

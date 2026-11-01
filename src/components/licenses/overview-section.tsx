@@ -84,7 +84,7 @@ export default function OverviewSection({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-neutral-100">نظرة عامة</h1>
-          <p className="text-sm text-neutral-500 mt-1">
+          <p className="text-sm text-neutral-400 mt-1">
             كل مشاريعك تحت مظلة Axentro — متابعة لحظية لحالة التراخيص
           </p>
         </div>
@@ -118,7 +118,7 @@ export default function OverviewSection({
                     <span className={`text-2xl font-black tnum ${card.tone}`}>{card.value}</span>
                   )}
                 </div>
-                <p className="mt-2 text-[11px] font-bold text-neutral-500">{card.label}</p>
+                <p className="mt-2 text-[11px] font-bold text-neutral-400">{card.label}</p>
               </CardContent>
             </Card>
           )
@@ -138,7 +138,7 @@ export default function OverviewSection({
             {loading ? (
               <Skeleton className="h-24 rounded-xl bg-neutral-800" />
             ) : (data?.expiring.length ?? 0) === 0 ? (
-              <p className="py-6 text-center text-sm text-neutral-600">
+              <p className="py-6 text-center text-sm text-neutral-400">
                 مفيش تراخيص قاربت على الانتهاء — كل حاجة تمام ✨
               </p>
             ) : (
@@ -149,7 +149,7 @@ export default function OverviewSection({
                 >
                   <div className="min-w-0">
                     <p className="truncate text-sm font-bold text-neutral-200">
-                      {l.clientName} <span className="text-xs font-normal text-neutral-500">— {l.projectName}</span>
+                      {l.clientName} <span className="text-xs font-normal text-neutral-400">— {l.projectName}</span>
                     </p>
                     <p className="text-[11px] text-amber-400/90" dir="ltr">
                       <MaskedKey value={l.key} className="text-[11px] text-amber-400/90" buttonClassName="h-5 w-5" />
@@ -159,7 +159,7 @@ export default function OverviewSection({
                     <p className="text-xs font-black text-amber-300 tnum">
                       {l.daysLeft > 0 ? `${l.daysLeft} يوم` : l.hoursLeft > 0 ? `${l.hoursLeft} ساعة` : `${l.minutesLeft} دقيقة`}
                     </p>
-                    <p className="text-[10px] text-neutral-500 tnum">{fmtDT(l.endDate)}</p>
+                    <p className="text-[10px] text-neutral-400 tnum">{fmtDT(l.endDate)}</p>
                   </div>
                 </div>
               ))
@@ -193,7 +193,7 @@ export default function OverviewSection({
                 <div key={p.id}>
                   <div className="mb-1.5 flex items-center justify-between text-xs">
                     <span className="font-bold text-neutral-300">{p.name}</span>
-                    <span className="text-neutral-500 tnum">
+                    <span className="text-neutral-400 tnum">
                       <span className="font-black text-emerald-400">{p.active}</span> نشط / {p.total} إجمالي
                     </span>
                   </div>
@@ -227,7 +227,7 @@ export default function OverviewSection({
           {loading ? (
             <Skeleton className="h-28 rounded-xl bg-neutral-800" />
           ) : (data?.recentLogs.length ?? 0) === 0 ? (
-            <p className="py-6 text-center text-sm text-neutral-600">لسه مفيش نشاط — أنشئ أول ترخيص 🚀</p>
+            <p className="py-6 text-center text-sm text-neutral-400">لسه مفيش نشاط — أنشئ أول ترخيص 🚀</p>
           ) : (
             <div className="max-h-72 space-y-1.5 overflow-y-auto nice-scroll pl-1">
               {data!.recentLogs.map((lg) => (
@@ -238,16 +238,16 @@ export default function OverviewSection({
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-neutral-300">
                       {lg.actionLabel}
-                      {lg.clientName ? <span className="font-normal text-neutral-500"> — {lg.clientName}</span> : null}
+                      {lg.clientName ? <span className="font-normal text-neutral-400"> — {lg.clientName}</span> : null}
                     </p>
                     {lg.detail ? (
-                      <p className="mt-0.5 truncate text-[11px] text-neutral-600">{lg.detail}</p>
+                      <p className="mt-0.5 truncate text-[11px] text-neutral-400">{lg.detail}</p>
                     ) : null}
                   </div>
                   <div className="shrink-0 text-left">
-                    <p className="text-[10px] text-neutral-600">{fmtRel(lg.createdAt)}</p>
+                    <p className="text-[10px] text-neutral-400">{fmtRel(lg.createdAt)}</p>
                     {lg.licenseKey ? (
-                      <p className="text-[10px] text-neutral-700 tnum" dir="ltr">
+                      <p className="text-[10px] text-neutral-400 tnum" dir="ltr">
                         {lg.licenseKey}
                       </p>
                     ) : null}

@@ -192,13 +192,13 @@ export function CreateLicenseDialog({
               <DialogTitle className="flex items-center gap-2 text-emerald-400">
                 <CheckCircle2 className="h-5 w-5" /> تم إنشاء الترخيص
               </DialogTitle>
-              <DialogDescription className="text-neutral-500">
+              <DialogDescription className="text-neutral-400">
                 احتفظ بالمفتاح — وابعت الرسالة الجاهزة للعميل على واتساب أو البريد
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               <div className="rounded-xl border border-ax-accent/30 bg-ax-accent/5 p-4 text-center">
-                <p className="text-[11px] text-neutral-500 mb-1">مفتاح الترخيص — باسم Axentro</p>
+                <p className="text-[11px] text-neutral-400 mb-1">مفتاح الترخيص — باسم Axentro</p>
                 <MaskedKey
                   value={created.license.key}
                   className="text-xl font-black tracking-widest text-ax-accent"
@@ -259,7 +259,7 @@ export function CreateLicenseDialog({
               <DialogTitle className="flex items-center gap-2">
                 <KeyRound className="h-5 w-5 text-ax-accent" /> إنشاء ترخيص جديد
               </DialogTitle>
-              <DialogDescription className="text-neutral-500">
+              <DialogDescription className="text-neutral-400">
                 المفتاح يخرج تلقائيًا بالبادئة الموحدة
                 <span className="mx-1 font-bold text-ax-accent" dir="ltr">
                   AX-
@@ -321,7 +321,7 @@ export function CreateLicenseDialog({
                   />
                 )}
                 {projectMode === 'new' ? (
-                  <p className="text-[10px] leading-4 text-neutral-600">
+                  <p className="text-[10px] leading-4 text-neutral-400">
                     المشروع الجديد هيتسجّل تلقائيًا في قايمة المشاريع بعد إنشاء الترخيص.
                   </p>
                 ) : null}
@@ -339,7 +339,7 @@ export function CreateLicenseDialog({
                       {clients.map((c, i) => (
                         <SelectItem key={`${c.name}|${c.email ?? ''}`} value={String(i)}>
                           {c.name}
-                          {c.email ? <span className="text-neutral-500"> — {c.email}</span> : null}
+                          {c.email ? <span className="text-neutral-400"> — {c.email}</span> : null}
                           {c.licensesCount > 1 ? ` (${c.licensesCount} تراخيص)` : ''}
                         </SelectItem>
                       ))}
@@ -358,7 +358,7 @@ export function CreateLicenseDialog({
               </div>
               <div className="space-y-1.5">
                 <Label>
-                  بريد العميل <span className="text-neutral-600 font-normal">(اختياري — لفتح رسالة جاهزة)</span>
+                  بريد العميل <span className="text-neutral-400 font-normal">(اختياري — لفتح رسالة جاهزة)</span>
                 </Label>
                 <Input
                   dir="ltr"
@@ -405,7 +405,7 @@ export function CreateLicenseDialog({
               </div>
               <div className="space-y-1.5">
                 <Label>
-                  ملاحظات <span className="text-neutral-600 font-normal">(اختياري)</span>
+                  ملاحظات <span className="text-neutral-400 font-normal">(اختياري)</span>
                 </Label>
                 <Input
                   className="bg-neutral-950 border-neutral-800"
@@ -414,7 +414,7 @@ export function CreateLicenseDialog({
                   onChange={(e) => setNotes(e.target.value)}
                 />
               </div>
-              <p className="rounded-lg bg-neutral-950 border border-neutral-800 px-3 py-2 text-[11px] leading-5 text-neutral-500">
+              <p className="rounded-lg bg-neutral-950 border border-neutral-800 px-3 py-2 text-[11px] leading-5 text-neutral-400">
                 ⏰ سيظهر الترخيص في مركز التنبيهات تلقائيًا قبل انتهائه بنسبة الإعدادات من المدة.
               </p>
             </div>
@@ -532,7 +532,7 @@ export function RenewDialog({
               <DialogTitle className="flex items-center gap-2">
                 <CalendarIcon /> تجديد الترخيص
               </DialogTitle>
-              <DialogDescription className="text-neutral-500">
+              <DialogDescription className="text-neutral-400">
                 {license?.clientName} — <MaskedKey value={license?.key ?? ''} className="tnum text-neutral-400" />
               </DialogDescription>
             </DialogHeader>
@@ -722,7 +722,7 @@ export function DetailsSheet({
                       {shortFp(license.lastDevice ?? '')}
                     </span>
                   </p>
-                  <p className="text-[11px] text-neutral-600">
+                  <p className="text-[11px] text-neutral-400">
                     أول تفعيل: {fmtDT(license.deviceBoundAt)} — آخر تحقق: {fmtRel(license.lastVerifyAt)} — عدد
                     التفعيلات: {license.activations}
                   </p>
@@ -736,7 +736,7 @@ export function DetailsSheet({
                   </Button>
                 </>
               ) : (
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-neutral-400">
                   لسه مقفول على أي جهاز — هيقفل تلقائيًا على أول جهاز يتحقق بالمفتاح، وساعتها بيانات الجهاز كاملة
                   (IP والموقع والنظام) هتظهر هنا.
                 </p>
@@ -749,9 +749,9 @@ export function DetailsSheet({
             <div>
               <p className="mb-2 text-sm font-bold text-neutral-200">سجل التحققات — IP والموقع والجهاز</p>
               {loading ? (
-                <p className="text-xs text-neutral-600">جارٍ التحميل…</p>
+                <p className="text-xs text-neutral-400">جارٍ التحميل…</p>
               ) : events.length === 0 ? (
-                <p className="text-xs text-neutral-600">
+                <p className="text-xs text-neutral-400">
                   مفيش تحققات لسه — أول ما البرنامج يتحقق هتسجل هنا كل محاولة بكل بياناتها.
                 </p>
               ) : (
@@ -761,7 +761,7 @@ export function DetailsSheet({
                       <div key={ev.id} className="space-y-1 rounded-lg bg-neutral-950/70 px-3 py-2">
                         <div className="flex items-center justify-between gap-2">
                           <VerifyResultBadge result={ev.result} />
-                          <p className="shrink-0 text-[10px] text-neutral-600">{fmtRel(ev.createdAt)}</p>
+                          <p className="shrink-0 text-[10px] text-neutral-400">{fmtRel(ev.createdAt)}</p>
                         </div>
                         <p className="text-[11px] text-neutral-400">
                           {ev.deviceType || ev.os || ev.browser
@@ -769,7 +769,7 @@ export function DetailsSheet({
                             : 'جهاز غير معروف'}
                           {ev.screen ? ` — شاشة ${ev.screen}` : ''}
                         </p>
-                        <p className="text-[10px] text-neutral-600">
+                        <p className="text-[10px] text-neutral-400">
                           {ev.city || ev.country ? `📍 ${[ev.city, ev.country].filter(Boolean).join('، ')}` : '📍 موقع غير معروف'}
                           {ev.ip ? (
                             <span className="tnum" dir="ltr">
@@ -830,9 +830,9 @@ export function DetailsSheet({
             <div>
               <p className="mb-2 text-sm font-bold text-neutral-200">سجل النشاط</p>
               {loading ? (
-                <p className="text-xs text-neutral-600">جارٍ التحميل…</p>
+                <p className="text-xs text-neutral-400">جارٍ التحميل…</p>
               ) : logs.length === 0 ? (
-                <p className="text-xs text-neutral-600">مفيش نشاط مسجل</p>
+                <p className="text-xs text-neutral-400">مفيش نشاط مسجل</p>
               ) : (
                 <ScrollArea className="max-h-64 rounded-xl border border-neutral-800 bg-neutral-900/40">
                   <div className="space-y-1.5 p-3">
@@ -840,9 +840,9 @@ export function DetailsSheet({
                       <div key={lg.id} className="flex items-start justify-between gap-2 rounded-lg bg-neutral-950/70 px-3 py-2">
                         <div>
                           <p className="text-xs font-bold text-neutral-300">{lg.actionLabel}</p>
-                          {lg.detail ? <p className="text-[11px] text-neutral-600">{lg.detail}</p> : null}
+                          {lg.detail ? <p className="text-[11px] text-neutral-400">{lg.detail}</p> : null}
                         </div>
-                        <p className="shrink-0 text-[10px] text-neutral-600">{fmtRel(lg.createdAt)}</p>
+                        <p className="shrink-0 text-[10px] text-neutral-400">{fmtRel(lg.createdAt)}</p>
                       </div>
                     ))}
                   </div>
@@ -859,7 +859,7 @@ export function DetailsSheet({
 function Row({ label, value, ltr }: { label: string; value: string; ltr?: boolean }) {
   return (
     <div className="flex items-start justify-between gap-3 border-b border-neutral-900 pb-2">
-      <span className="shrink-0 text-xs text-neutral-500">{label}</span>
+      <span className="shrink-0 text-xs text-neutral-400">{label}</span>
       <span className="text-left text-xs font-bold text-neutral-200" dir={ltr ? 'ltr' : undefined}>
         {value}
       </span>
@@ -871,7 +871,7 @@ function Row({ label, value, ltr }: { label: string; value: string; ltr?: boolea
 function MiniStat({ label, value, ltr }: { label: string; value: string; ltr?: boolean }) {
   return (
     <div className="rounded-lg bg-neutral-950/80 border border-neutral-800/60 px-2.5 py-1.5">
-      <p className="text-[9px] text-neutral-600">{label}</p>
+      <p className="text-[9px] text-neutral-400">{label}</p>
       <p className="truncate text-[11px] font-bold text-neutral-200" dir={ltr ? 'ltr' : undefined} title={value}>
         {value}
       </p>
@@ -959,7 +959,7 @@ export function ImportDialog({
           <DialogTitle className="flex items-center gap-2">
             <Upload className="h-5 w-5 text-ax-accent" /> استيراد التراخيص القديمة
           </DialogTitle>
-          <DialogDescription className="text-neutral-500 leading-6">
+          <DialogDescription className="text-neutral-400 leading-6">
             افتح شيت Google القديم، ظلّل الصفوف وانسخها، والصقها هنا كما هي. الأعمدة المتوقعة بنفس ترتيب الشيت:
             <span className="block mt-1 text-[11px] text-neutral-400" dir="ltr">
               license_key | client_name | client_email | start_date | duration_value | duration_unit | end_date | status | notes | … | device_fp
@@ -981,7 +981,7 @@ export function ImportDialog({
             {result.skipped.length > 0 ? (
               <div className="max-h-40 overflow-y-auto nice-scroll rounded-xl border border-neutral-800 bg-neutral-950 p-3 space-y-1">
                 {result.skipped.map((s, i) => (
-                  <p key={i} className="text-[11px] text-neutral-500" dir="auto">
+                  <p key={i} className="text-[11px] text-neutral-400" dir="auto">
                     <span className="text-amber-500">•</span> {s.row} — {s.reason}
                   </p>
                 ))}
@@ -1022,7 +1022,7 @@ export function ImportDialog({
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                 />
-                <p className="flex items-start gap-1.5 text-[11px] leading-5 text-neutral-500">
+                <p className="flex items-start gap-1.5 text-[11px] leading-5 text-neutral-400">
                   <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-amber-500" />
                   التراخيص القديمة (ZG-…) هتفضل شغالة زي ما هي — الجديدة بس اللي هتتولد باسم AX-. لو المفتاح موجود مسبقًا هيتجاهل تلقائيًا.
                 </p>

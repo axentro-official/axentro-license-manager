@@ -98,7 +98,7 @@ export default function SettingsSection({
     <div className="space-y-5">
       <div>
         <h1 className="text-xl sm:text-2xl font-black text-neutral-100">الإعدادات</h1>
-        <p className="text-sm text-neutral-500 mt-1">اضبط التنبيهات والأمان وبيانات البراند</p>
+        <p className="text-sm text-neutral-400 mt-1">اضبط التنبيهات والأمان وبيانات البراند</p>
       </div>
 
       {settings?.usingDefaultPassword ? (
@@ -133,7 +133,7 @@ export default function SettingsSection({
                 value={alertPercent}
                 onChange={(e) => setAlertPercent(e.target.value)}
               />
-              <p className="text-[10px] leading-4 text-neutral-600">
+              <p className="text-[10px] leading-4 text-neutral-400">
                 التنبيه يظهر قبل الانتهاء بهذه النسبة من إجمالي المدة (20% مثلًا = ترخيص سنة ينبّه آخر ~73 يوم)
               </p>
             </div>
@@ -215,7 +215,7 @@ export default function SettingsSection({
               />
             </div>
           </div>
-          <p className="text-[11px] text-neutral-600">
+          <p className="text-[11px] text-neutral-400">
             كلمة المرور محفوظة مشفّرة (scrypt) — مش زي الشيت القديم اللي كانت مكتوبة نص صريح في الكود.
           </p>
           <Button

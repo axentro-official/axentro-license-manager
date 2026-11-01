@@ -68,7 +68,7 @@ export default function LicenseManagerView() {
       <div className="ax-glow flex min-h-screen flex-col items-center justify-center bg-ax-black text-neutral-100">
         <div className="mb-6 text-center">
           <Wordmark textSize="text-3xl" iconSize="h-8 w-8" />
-          <p className="mt-2 text-sm text-neutral-500">لوحة إدارة التراخيص</p>
+          <p className="mt-2 text-sm text-neutral-400">لوحة إدارة التراخيص</p>
         </div>
         <Loader2 className="h-6 w-6 animate-spin text-ax-accent/70" />
       </div>
@@ -86,7 +86,7 @@ export default function LicenseManagerView() {
         <aside className="hidden w-64 shrink-0 flex-col border-l border-white/10 bg-white/[0.04] lg:flex">
           <div className="border-b border-white/10 px-5 py-6">
             <Wordmark />
-            <p className="mt-2 text-xs text-neutral-500">لوحة إدارة التراخيص — كل المشاريع</p>
+            <p className="mt-2 text-xs text-neutral-400">لوحة إدارة التراخيص — كل المشاريع</p>
           </div>
           <nav className="flex-1 space-y-1 p-3">
             {NAV.map((item) => {
@@ -114,7 +114,7 @@ export default function LicenseManagerView() {
             <Button
               variant="ghost"
               size="sm"
-              className="w-full justify-start text-neutral-500 hover:text-red-400"
+              className="w-full justify-start text-neutral-400 hover:text-red-400"
               onClick={() => void logout()}
             >
               <LogOut className="h-4 w-4" /> تسجيل الخروج
@@ -217,7 +217,7 @@ function LoginView({ onLogin }: { onLogin: () => void }) {
             </div>
             <Wordmark textSize="text-3xl" iconSize="h-8 w-8" />
             <p className="mt-2 text-sm text-neutral-400">لوحة إدارة تراخيص كل المشاريع</p>
-            <p className="mt-1 text-xs text-neutral-600">خاص بمالك المنصة — دخول محمي</p>
+            <p className="mt-1 text-xs text-neutral-400">خاص بمالك المنصة — دخول محمي</p>
           </div>
 
           {/* كارت زجاجي — مطابق لـ --glass-bg / --glass-border في الموقع */}
@@ -247,7 +247,7 @@ function LoginView({ onLogin }: { onLogin: () => void }) {
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {busy ? 'جارٍ التحقق…' : 'دخول'}
             </Button>
-            <p className="text-center text-[11px] leading-5 text-neutral-600">
+            <p className="text-center text-[11px] leading-5 text-neutral-400">
               محمي بكلمة مرور مشفّرة وتقييد المحاولات — الجلسة صالحة 7 أيام
             </p>
           </div>

@@ -65,7 +65,7 @@ export default function AlertsSection({ refreshKey }: { refreshKey: number }) {
     <div className="space-y-5">
       <div>
         <h1 className="text-xl sm:text-2xl font-black text-neutral-100">مركز التنبيهات</h1>
-        <p className="text-sm text-neutral-500 mt-1">
+        <p className="text-sm text-neutral-400 mt-1">
           التراخيص اللي محتاجة تواصل دلوقتي — بتنبيه تلقائي قبل الانتهاء بنسبة {data?.alertPercent ?? 20}% من المدة
         </p>
       </div>
@@ -84,8 +84,8 @@ export default function AlertsSection({ refreshKey }: { refreshKey: number }) {
             </CardHeader>
             <CardContent className="space-y-2">
               {(data?.expiring.length ?? 0) === 0 ? (
-                <p className="py-6 text-center text-sm text-neutral-600">
-                  <BellRing className="mx-auto mb-2 h-8 w-8 text-neutral-700" />
+                <p className="py-6 text-center text-sm text-neutral-400">
+                  <BellRing className="mx-auto mb-2 h-8 w-8 text-neutral-400" />
                   مفيش تنبيهات حاليًا — كله تحت السيطرة ✨
                 </p>
               ) : (
@@ -97,10 +97,10 @@ export default function AlertsSection({ refreshKey }: { refreshKey: number }) {
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-neutral-200">
                         {l.clientName}
-                        <span className="ml-2 text-xs font-normal text-neutral-500">{l.projectName}</span>
+                        <span className="ml-2 text-xs font-normal text-neutral-400">{l.projectName}</span>
                       </p>
-                      <p className="text-[11px] text-neutral-500" dir="ltr">
-                        <MaskedKey value={l.key} className="text-[11px] text-neutral-500" buttonClassName="h-5 w-5" />
+                      <p className="text-[11px] text-neutral-400" dir="ltr">
+                        <MaskedKey value={l.key} className="text-[11px] text-neutral-400" buttonClassName="h-5 w-5" />
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
@@ -108,7 +108,7 @@ export default function AlertsSection({ refreshKey }: { refreshKey: number }) {
                         <Badge variant="outline" className="border-amber-500/30 bg-amber-500/10 text-amber-300">
                           {l.endDate ? leftOf(l.endDate) : '—'}
                         </Badge>
-                        <p className="mt-1 text-[10px] text-neutral-600 tnum">{fmtDT(l.endDate)}</p>
+                        <p className="mt-1 text-[10px] text-neutral-400 tnum">{fmtDT(l.endDate)}</p>
                       </div>
                       <Button
                         size="sm"
@@ -135,7 +135,7 @@ export default function AlertsSection({ refreshKey }: { refreshKey: number }) {
             </CardHeader>
             <CardContent className="space-y-2">
               {(data?.expired.length ?? 0) === 0 ? (
-                <p className="py-6 text-center text-sm text-neutral-600">مفيش تراخيص منتهية 👌</p>
+                <p className="py-6 text-center text-sm text-neutral-400">مفيش تراخيص منتهية 👌</p>
               ) : (
                 data!.expired.map((l) => (
                   <div
@@ -145,10 +145,10 @@ export default function AlertsSection({ refreshKey }: { refreshKey: number }) {
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-neutral-200">
                         {l.clientName}
-                        <span className="ml-2 text-xs font-normal text-neutral-500">{l.projectName}</span>
+                        <span className="ml-2 text-xs font-normal text-neutral-400">{l.projectName}</span>
                       </p>
-                      <p className="text-[11px] text-neutral-500" dir="ltr">
-                        <MaskedKey value={l.key} className="text-[11px] text-neutral-500" buttonClassName="h-5 w-5" /> — انتهى: {fmtDT(l.endDate)}
+                      <p className="text-[11px] text-neutral-400" dir="ltr">
+                        <MaskedKey value={l.key} className="text-[11px] text-neutral-400" buttonClassName="h-5 w-5" /> — انتهى: {fmtDT(l.endDate)}
                       </p>
                     </div>
                     <Button

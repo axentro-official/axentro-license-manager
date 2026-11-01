@@ -104,7 +104,7 @@ export default function ApiDocsSection() {
               <Globe className="h-5 w-5 text-ax-accent" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] text-neutral-500">نقطة التحقق (GET أو POST)</p>
+              <p className="text-[11px] text-neutral-400">نقطة التحقق (GET أو POST)</p>
               <p className="truncate font-black tracking-wide text-ax-accent tnum" dir="ltr">
                 {VERIFY_URL}
               </p>
@@ -218,7 +218,7 @@ export default function ApiDocsSection() {
               {testResult}
             </pre>
           ) : null}
-          <p className="text-[11px] leading-5 text-neutral-600">
+          <p className="text-[11px] leading-5 text-neutral-400">
             ملاحظة: الاختبار هنا بدون بصمة جهاز (fp فارغة) — يعني مش هيقفل الترخيص على جهازك.
             في برامجك الحقيقية ابعت البصمة دايمًا.
           </p>
