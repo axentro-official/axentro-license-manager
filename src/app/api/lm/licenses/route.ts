@@ -248,8 +248,7 @@ export async function POST(req: NextRequest) {
           durationValue: value,
           project: { name: project.name },
         },
-        {},
-        req.nextUrl.origin
+        {}
       )
     } catch (e) {
       console.error('[lm/licenses] license email failed:', e)

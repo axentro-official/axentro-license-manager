@@ -102,10 +102,13 @@ function timeLeftText(ms: number): string {
   return str
 }
 
-// ---------- رابط صورة الـ QR (نقطة نهاية عامة تُصنع صورة PNG) ----------
-function qrSrc(brandLink: string, origin?: string): string {
-  const base = origin || process.env.NEXT_PUBLIC_APP_URL || 'https://license.axentro.site'
-  return `${base}/api/qr?d=${encodeURIComponent(brandLink)}&s=140`
+// ---------- رابط صورة الـ QR الرسمية (الصورة المصممة بتاعة Axentro) ----------
+// صورة ثابتة على الموقع — الرابط لازم يكون مطلق (Domain حقيقي) لأن الإيميل
+// بيتفتح من Gmail عند العميل، مش من السيرفر اللي بيبعت — فمينفعش رابط نسبي
+const QR_EMAIL_URL = process.env.NEXT_PUBLIC_QR_URL || 'https://license.axentro.site/email-qr.png'
+
+function qrSrc(): string {
+  return QR_EMAIL_URL
 }
 
 // ---------- أنواع القالب ----------
@@ -279,15 +282,14 @@ export interface LicenseEmailCtx {
 export async function sendLicenseEmail(
   kind: EmailKind,
   l: LicenseEmailCtx,
-  opts: { addedValue?: number; addedUnit?: string; newEnd?: Date; remainingMs?: number },
-  origin?: string
+  opts: { addedValue?: number; addedUnit?: string; newEnd?: Date; remainingMs?: number }
 ): Promise<EmailSendResult> {
   await dbReady()
   const setting = await getLmSetting()
   const project = l.project.name
   const unitAr = UNIT_LABELS[opts.addedUnit ?? l.durationUnit] ?? (opts.addedUnit ?? l.durationUnit)
   const brandLink = setting.brandLink || 'https://axentro.site/links.html'
-  const qr = qrSrc(brandLink, origin)
+  const qr = qrSrc()
 
   let subject: string
   let tpl: Parameters<typeof renderEmailHtml>[0]
@@ -397,7 +399,7 @@ export async function sendLicenseEmail(
 }
 
 // ---------- إيميل تجريبي من الإعدادات ----------
-export async function sendTestEmail(origin?: string): Promise<EmailSendResult> {
+export async function sendTestEmail(): Promise<EmailSendResult> {
   await dbReady()
   const setting = await getLmSetting()
   const brandLink = setting.brandLink || 'https://axentro.site/links.html'
@@ -415,7 +417,7 @@ export async function sendTestEmail(origin?: string): Promise<EmailSendResult> {
     footerMessage: 'لو وصلتك الرسالة دي يبقى نظام الإيميلات جاهز يعمل بنفس طريقة الشيت القديم.',
     buttonText: 'زيارة الموقع',
     buttonLink: brandLink,
-    qrSrc: qrSrc(brandLink, origin),
+    qrSrc: qrSrc(),
   })
   return deliver({
     setting,
@@ -439,18 +441,18 @@ export interface AlertScanResult {
 /** يُنفَّذ عند فتح اللوحة — بخانة اختناق لمنع تكرار الفحص */
 let lastScanAt = 0
 
-export async function maybeCheckAlerts(origin?: string): Promise<AlertScanResult | null> {
+export async function maybeCheckAlerts(): Promise<AlertScanResult | null> {
   if (Date.now() - lastScanAt < 5 * 60000) return null
   lastScanAt = Date.now()
   try {
-    return await checkAndSendAlerts(origin)
+    return await checkAndSendAlerts()
   } catch (e) {
     console.error('[lm-email] background alert scan failed:', e)
     return null
   }
 }
 
-export async function checkAndSendAlerts(origin?: string): Promise<AlertScanResult> {
+export async function checkAndSendAlerts(): Promise<AlertScanResult> {
   await dbReady()
   const setting = await getLmSetting()
   const now = new Date()
@@ -476,7 +478,7 @@ export async function checkAndSendAlerts(origin?: string): Promise<AlertScanResu
       })
       if (claimed.count === 1) {
         await addLog(l.id, 'expired', 'تحويل تلقائي: انتهت المدة')
-        await sendLicenseEmail('expired', l, {}, origin)
+        await sendLicenseEmail('expired', l, {})
         expired++
       }
       continue
@@ -491,7 +493,7 @@ export async function checkAndSendAlerts(origin?: string): Promise<AlertScanResu
       })
       if (claimed.count === 1) {
         await addLog(l.id, 'alerted', `تنبيه تلقائي قبل الانتهاء بنسبة ${setting.alertPercent}% من المدة`)
-        await sendLicenseEmail('warning', l, { remainingMs: remaining }, origin)
+        await sendLicenseEmail('warning', l, { remainingMs: remaining })
         warnings++
       }
     }

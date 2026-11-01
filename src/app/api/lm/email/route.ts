@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => ({}))
     if (String(body?.action) !== 'test')
       return NextResponse.json({ error: 'إجراء غير معروف' }, { status: 400 })
-    const result = await sendTestEmail(req.nextUrl.origin)
+    const result = await sendTestEmail()
     return NextResponse.json(result)
   } catch (e) {
     console.error('[lm/email] test failed:', e)

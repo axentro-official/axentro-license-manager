@@ -150,8 +150,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
             durationValue: newValue,
             project: { name: license.project.name },
           },
-          { addedValue: value, addedUnit: unit, newEnd },
-          req.nextUrl.origin
+          { addedValue: value, addedUnit: unit, newEnd }
         )
       } catch (e) {
         console.error('[lm/licenses/id] renewal email failed:', e)

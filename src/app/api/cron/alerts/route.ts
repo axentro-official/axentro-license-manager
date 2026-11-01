@@ -25,8 +25,7 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const origin = req.nextUrl.origin
-    const result = await checkAndSendAlerts(origin)
+    const result = await checkAndSendAlerts()
     return NextResponse.json({ ok: true, ...result })
   } catch (e) {
     console.error('[cron/alerts] failed:', e)
