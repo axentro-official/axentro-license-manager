@@ -1,5 +1,6 @@
 import 'server-only'
 import crypto from 'node:crypto'
+import { AXENTRO_EMAIL_SIGNATURE_ASSETS } from '@/lib/lm-email-assets'
 import nodemailer, { type Transporter } from 'nodemailer'
 import { db, dbReady } from '@/lib/db'
 import { addLog, getLmSetting } from '@/lib/lm'
@@ -117,6 +118,18 @@ function qrSrc(): string {
 const AXENTRO_SITE_URL = 'https://axentro.site/'
 const AXENTRO_LINKS_URL = 'https://axentro.site/links.html'
 
+
+// ---------- توقيع Axentro الشخصي وصوره المضمّنة داخل الرسالة ----------
+function getEmailSignatureAttachments() {
+  return Object.values(AXENTRO_EMAIL_SIGNATURE_ASSETS).map((asset) => ({
+    filename: asset.filename,
+    content: Buffer.from(asset.base64, 'base64'),
+    contentType: asset.contentType,
+    cid: asset.cid,
+    contentDisposition: 'inline' as const,
+  }))
+}
+
 // ---------- أنواع القالب ----------
 export type EmailKind = 'new' | 'lifetime' | 'renewed' | 'warning' | 'expired'
 
@@ -174,6 +187,46 @@ export function renderEmailHtml(data: {
       <p style="font-size:13px;color:#777;margin:0 0 16px;line-height:1.8">${data.footerMessage}</p>
       <a href="${data.buttonLink}" target="_blank" style="display:block;background:#0a0a0a;color:#fff;text-align:center;padding:14px;font-size:14px;font-weight:800;text-decoration:none;direction:ltr">${data.buttonText} →</a>
     </td></tr>
+    <!-- AXENTRO PERSONAL SIGNATURE: added without changing the existing email content -->
+    <tr><td style="padding:0 30px 24px;background:#fff">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;border-top:1px solid #e7e7e7;direction:ltr;text-align:left">
+        <tr>
+          <td colspan="2" style="padding:17px 0 13px">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse">
+              <tr>
+                <td width="98" valign="middle" style="width:98px;padding:0 16px 0 0">
+                  <img src="cid:axentro-signature-logo" width="82" height="82" alt="AXENTRO" style="display:block;width:82px;height:82px;border:2px solid #9dff00;border-radius:50%;object-fit:cover">
+                </td>
+                <td valign="middle" style="font-family:Arial,Helvetica,sans-serif;color:#111">
+                  <p style="font-size:17px;line-height:21px;font-weight:800;margin:0;color:#0a0a0a">AHMED HAMOUDA</p>
+                  <p style="font-size:11px;line-height:16px;font-weight:700;margin:3px 0 0;color:#333">FOUNDER &amp; CEO</p>
+                  <p style="font-size:10px;line-height:15px;margin:0;color:#555">TECHNOLOGY &amp; DIGITAL SOLUTIONS</p>
+                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:7px 0 0">
+                    <tr><td style="font-size:11px;line-height:17px;color:#9dff00;padding-right:7px">☎</td><td style="font-family:Arial,sans-serif;font-size:11px;line-height:17px;color:#222"><a href="tel:+201146476993" style="color:#222;text-decoration:none">+20 1146476993</a></td></tr>
+                    <tr><td style="font-size:11px;line-height:17px;color:#9dff00;padding-right:7px">✉</td><td style="font-family:Arial,sans-serif;font-size:11px;line-height:17px;color:#222"><a href="mailto:axentroofficial@gmail.com" style="color:#222;text-decoration:none">axentroofficial@gmail.com</a></td></tr>
+                    <tr><td style="font-size:11px;line-height:17px;color:#9dff00;padding-right:7px">⌂</td><td style="font-family:Arial,sans-serif;font-size:11px;line-height:17px;color:#222"><a href="https://axentro.site/" style="color:#222;text-decoration:none">https://axentro.site/</a></td></tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr><td colspan="2" style="border-top:1px solid #e7e7e7;padding:10px 0 0">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse">
+            <tr>
+              <td valign="middle" style="font-family:Arial,Helvetica,sans-serif;font-size:10px;line-height:16px;font-weight:800;letter-spacing:1.1px;color:#0a0a0a">CONTROL • BUILD • GROW</td>
+              <td align="right" valign="middle" style="text-align:right;white-space:nowrap">
+                <a href="https://www.facebook.com/Axentro.Site/" target="_blank" style="display:inline-block;margin-left:5px;text-decoration:none"><img src="cid:axentro-signature-facebook" width="27" height="27" alt="Facebook" style="display:block;width:27px;height:27px;border:0"></a>
+                <a href="https://www.instagram.com/axentro.official/" target="_blank" style="display:inline-block;margin-left:5px;text-decoration:none"><img src="cid:axentro-signature-instagram" width="27" height="27" alt="Instagram" style="display:block;width:27px;height:27px;border:0"></a>
+                <a href="https://wa.me/201146476993" target="_blank" style="display:inline-block;margin-left:5px;text-decoration:none"><img src="cid:axentro-signature-whatsapp" width="27" height="27" alt="WhatsApp" style="display:block;width:27px;height:27px;border:0"></a>
+              </td>
+            </tr>
+          </table>
+        </td></tr>
+      </table>
+    </td></tr>
+    <!-- END AXENTRO PERSONAL SIGNATURE -->
+
     <tr><td style="background:#0a0a0a;padding:26px;text-align:center">
       <p style="font-size:11px;color:#666;margin:0;direction:ltr">© ${new Date().getFullYear()} Axentro – All Rights Reserved</p>
       <p style="font-size:11px;color:#666;margin:4px 0 14px;direction:ltr">Powered by Axentro System</p>
@@ -259,6 +312,7 @@ async function deliver(opts: {
         to,
         subject: opts.subject,
         html: opts.html,
+        attachments: getEmailSignatureAttachments(),
       })
       await recordLog({ licenseId: opts.licenseId, kind: opts.kind, toEmail: to, subject: opts.subject, status: 'sent' })
       last = { status: 'sent' }
