@@ -113,8 +113,8 @@ function qrSrc(): string {
 }
 
 // ---------- روابط أكسنترو الرسمية الثابتة في كل الإيميلات ----------
-// زر الإيميل (زيارة الموقع / تواصل مع الإدارة / تواصل للتجديد) ← الموقع الرئيسي
-// صورة الـ QR ← صفحة اللينكات زي ما هي (الصورة نفسها مصمّمة على الرابط ده)
+// زر الإيميل: زيارة الموقع الإلكتروني ← https://axentro.site/
+// صورة ورابط QR: صفحة التواصل ← https://axentro.site/links.html
 const AXENTRO_SITE_URL = 'https://axentro.site/'
 const AXENTRO_LINKS_URL = 'https://axentro.site/links.html'
 
@@ -373,7 +373,7 @@ export async function sendLicenseEmail(
       ],
       footerMessage:
         'المفتاح يعمل على جهاز واحد فقط. هذا الاشتراك ساري المفعول حتى تاريخ الانتهاء.',
-      buttonText: 'تواصل مع الإدارة',
+      buttonText: 'زيارة الموقع الإلكتروني',
       buttonLink,
       qrLink,
       qrSrc: qr,
@@ -391,7 +391,7 @@ export async function sendLicenseEmail(
         { label: 'تاريخ الانتهاء', value: 'غير محدود (مفعّل للأبد)' },
       ],
       footerMessage: 'هذا الترخيص مفعّل بشكل دائم ولا يحتاج إلى تجديد.',
-      buttonText: 'زيارة الموقع',
+      buttonText: 'زيارة الموقع الإلكتروني',
       buttonLink,
       qrLink,
       qrSrc: qr,
@@ -410,7 +410,7 @@ export async function sendLicenseEmail(
         { label: 'تاريخ الانتهاء الجديد', value: (opts.newEnd ?? l.endDate) ? fmtCairo((opts.newEnd ?? l.endDate) as Date) : '—' },
       ],
       footerMessage: 'شكراً لثقتكم المستمرة في Axentro.',
-      buttonText: 'تواصل مع الإدارة',
+      buttonText: 'زيارة الموقع الإلكتروني',
       buttonLink,
       qrLink,
       qrSrc: qr,
@@ -431,7 +431,7 @@ export async function sendLicenseEmail(
         },
       ],
       footerMessage: 'يرجى التواصل معنا لتجديد الاشتراك.',
-      buttonText: 'تواصل للتجديد',
+      buttonText: 'زيارة الموقع الإلكتروني',
       buttonLink,
       qrLink,
       qrSrc: qr,
@@ -448,7 +448,7 @@ export async function sendLicenseEmail(
         { label: 'انتهى في', value: l.endDate ? fmtCairo(l.endDate) : '—' },
       ],
       footerMessage: 'يُرجى التواصل معنا لتجديد الاشتراك.',
-      buttonText: 'تواصل للتجديد',
+      buttonText: 'زيارة الموقع الإلكتروني',
       buttonLink,
       qrLink,
       qrSrc: qr,
@@ -482,7 +482,7 @@ export async function sendTestEmail(): Promise<EmailSendResult> {
       { label: 'المُرسِل', value: setting.smtpUser },
     ],
     footerMessage: 'لو وصلتك الرسالة دي يبقى نظام الإيميلات جاهز يعمل بنفس طريقة الشيت القديم.',
-    buttonText: 'زيارة الموقع',
+    buttonText: 'زيارة الموقع الإلكتروني',
     buttonLink: AXENTRO_SITE_URL,
     qrLink: AXENTRO_LINKS_URL,
     qrSrc: qrSrc(),
