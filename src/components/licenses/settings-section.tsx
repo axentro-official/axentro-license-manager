@@ -450,7 +450,7 @@ export default function SettingsSection({
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs">الجديدة (6 أحرف على الأقل)</Label>
+              <Label className="text-xs">الجديدة (10 أحرف على الأقل، حروف وأرقام)</Label>
               <SecretInput
                 dir="ltr"
                 autoComplete="new-password"

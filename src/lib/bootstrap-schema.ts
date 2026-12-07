@@ -173,6 +173,9 @@ const COLUMN_UPGRADES: string[] = [
   `ALTER TABLE "AdminSetting" ADD COLUMN IF NOT EXISTS "smtpPort" INTEGER NOT NULL DEFAULT 465`,
   `ALTER TABLE "AdminSetting" ADD COLUMN IF NOT EXISTS "smtpUser" TEXT NOT NULL DEFAULT ''`,
   `ALTER TABLE "AdminSetting" ADD COLUMN IF NOT EXISTS "smtpPass" TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE "AdminSetting" ADD COLUMN IF NOT EXISTS "signingKey" TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE "AdminSetting" ADD COLUMN IF NOT EXISTS "loginFails" INTEGER NOT NULL DEFAULT 0`,
+  `ALTER TABLE "AdminSetting" ADD COLUMN IF NOT EXISTS "loginLockedUntil" TIMESTAMP(3)`,
 ]
 
 const INDEXES: string[] = [
@@ -218,6 +221,8 @@ const PROBE_SQL = `SELECT (
   AND to_regclass('public."EmailLog"') IS NOT NULL
   AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'License' AND column_name = 'alertSentAt')
   AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'AdminSetting' AND column_name = 'smtpUser')
+  AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'AdminSetting' AND column_name = 'signingKey')
+  AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'AdminSetting' AND column_name = 'loginLockedUntil')
 ) AS ok`
 
 async function attemptBootstrap(): Promise<void> {
