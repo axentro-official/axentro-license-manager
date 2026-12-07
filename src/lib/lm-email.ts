@@ -505,7 +505,7 @@ export interface AlertScanResult {
 let lastScanAt = 0
 
 export async function maybeCheckAlerts(): Promise<AlertScanResult | null> {
-  if (Date.now() - lastScanAt < 5 * 60000) return null
+  if (Date.now() - lastScanAt < 30 * 60000) return null
   lastScanAt = Date.now()
   try {
     return await checkAndSendAlerts()

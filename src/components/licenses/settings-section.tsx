@@ -263,7 +263,7 @@ export default function SettingsSection({
           <div className="rounded-xl border border-ax-accent/20 bg-ax-accent/5 px-4 py-3 text-xs leading-6 text-neutral-300">
             <p className="font-bold text-ax-accent">إزاي تفعّل الإيميلات؟ (مرة واحدة بس)</p>
             <p className="mt-1">
-              1️⃣ افتح{' '}
+              1. افتح{' '}
               <a
                 href="https://myaccount.google.com/security"
                 target="_blank"
@@ -275,7 +275,7 @@ export default function SettingsSection({
               </a>{' '}
               وفعّل «التحقق بخطوتين» لو مش مفعّل.
               <br />
-              2️⃣ افتح{' '}
+              2. افتح{' '}
               <a
                 href="https://myaccount.google.com/apppasswords"
                 target="_blank"
@@ -287,7 +287,7 @@ export default function SettingsSection({
               </a>{' '}
               → اعمل App Password جديد باسم Axentro وانسخ الرمز (16 حرف).
               <br />
-              3️⃣ اكتب بريد جوجل + الرمز هنا → «حفظ إعدادات البريد» → دوس «إرسال إيميل تجريبي» تتأكد.
+              3. اكتب بريد جوجل + الرمز هنا → «حفظ إعدادات البريد» → دوس «إرسال إيميل تجريبي» تتأكد.
             </p>
           </div>
 

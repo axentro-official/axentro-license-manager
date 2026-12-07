@@ -1,10 +1,11 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
 import { db, dbReady } from '@/lib/db'
 import { normalizeKey, timeLeftParts, runMaintenance, addLog, checkAdminPassword } from '@/lib/lm'
 import { rateLimit, sweepIfNeeded, clientIp } from '@/lib/rate-limit'
 import { lookupGeo, parseUserAgent, safeField, isPrivateIp } from '@/lib/device'
 import { signResponse } from '@/lib/lm-sign'
 import { isLmAuthed } from '@/lib/lm-session'
+import { maybeCheckAlerts } from '@/lib/lm-email'
 import type { Prisma } from '@prisma/client'
 
 // نقطة التحقق الموحدة لكل برامج Axentro.
@@ -83,6 +84,8 @@ async function handleVerify(
 
   await dbReady()
   await runMaintenance()
+  // فحص تنبيهات الانتهاء في الخلفية بعد إرسال الرد (محدود بمرة كل 30 دقيقة)
+  after(() => maybeCheckAlerts())
 
   const license = await db.license.findUnique({
     where: { key },
