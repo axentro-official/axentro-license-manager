@@ -17,11 +17,9 @@ import {
 import { sendLicenseEmail, type EmailSendResult } from '@/lib/lm-email'
 import type { Prisma } from '@prisma/client'
 
-// ============================================================
 // /api/lm/licenses
 // GET  قائمة التراخيص (بحث + فلاتر + ترقيم صفحات)
 // POST إنشاء ترخيص جديد بمفتاح AX- موحّد
-// ============================================================
 
 export async function GET(req: NextRequest) {
   if (!(await isLmAuthed())) {

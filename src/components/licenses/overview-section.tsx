@@ -1,8 +1,6 @@
 'use client'
 
-// ============================================================
 // لوحة التراخيص — قسم الرئيسية (إحصائيات + مؤشرات)
-// ============================================================
 
 import { useCallback, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -139,7 +137,7 @@ export default function OverviewSection({
               <Skeleton className="h-24 rounded-xl bg-neutral-800" />
             ) : (data?.expiring.length ?? 0) === 0 ? (
               <p className="py-6 text-center text-sm text-neutral-400">
-                مفيش تراخيص قاربت على الانتهاء — كل حاجة تمام ✨
+                مفيش تراخيص قاربت على الانتهاء — كل حاجة تمام
               </p>
             ) : (
               data!.expiring.map((l) => (
@@ -227,7 +225,7 @@ export default function OverviewSection({
           {loading ? (
             <Skeleton className="h-28 rounded-xl bg-neutral-800" />
           ) : (data?.recentLogs.length ?? 0) === 0 ? (
-            <p className="py-6 text-center text-sm text-neutral-400">لسه مفيش نشاط — أنشئ أول ترخيص 🚀</p>
+            <p className="py-6 text-center text-sm text-neutral-400">لسه مفيش نشاط — أنشئ أول ترخيص</p>
           ) : (
             <div className="max-h-72 space-y-1.5 overflow-y-auto nice-scroll pl-1">
               {data!.recentLogs.map((lg) => (

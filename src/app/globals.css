@@ -290,10 +290,17 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* تمرير ناعم بزخم اللمس في iOS + منع تمرير الخلفية داخل الحاويات */
+/* تمرير ناعم في iOS. الاحتواء أفقي فقط، فالتمرير الرأسي فوق الجداول والقوائم يكمل للصفحة طبيعي */
 .nice-scroll {
   -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
+}
+
+/* حماية: لو مكتبة النوافذ نسيت قفل الصفحة بعد الإغلاق، الصفحة ترجع تتحرك طبيعي */
+body:not(:has([role='dialog'][data-state='open'])):not(:has([role='alertdialog'][data-state='open'])) {
+  pointer-events: auto !important;
+  overflow: visible !important;
 }
 
 /* مناطق الأمان لشاشات النوتش (iPhone) */

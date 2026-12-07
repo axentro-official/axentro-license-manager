@@ -1,8 +1,6 @@
 'use client'
 
-// ============================================================
 // AXENTRO License Manager — أدوات مشتركة للواجهة
-// ============================================================
 
 import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
@@ -242,20 +240,20 @@ export function EmailStatusNote({ email }: { email?: LmEmailResult | null }) {
   if (email.status === 'sent') {
     return (
       <p className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 px-4 py-2.5 text-xs leading-5 text-emerald-300">
-        📧 الإيميل اتبعت بنجاح — للعميل (لو مسجّل بريده) + لإدارة Axentro
+        الإيميل اتبعت بنجاح — للعميل (لو مسجّل بريده) + لإدارة Axentro
       </p>
     )
   }
   if (email.status === 'failed') {
     return (
       <p className="rounded-xl border border-red-500/30 bg-red-500/5 px-4 py-2.5 text-xs leading-5 text-red-300">
-        📧 فشل إرسال الإيميل {email.error ? `— ${email.error}` : ''} — راجع إعدادات البريد
+        فشل إرسال الإيميل {email.error ? `— ${email.error}` : ''} — راجع إعدادات البريد
       </p>
     )
   }
   return (
     <p className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-2.5 text-xs leading-5 text-amber-300">
-      📧 وضع المحاكاة: البريد الصادر مش مفعّل لسه — السجل اتحفظ. فعّل الإرسال الحقيقي من: الإعدادات ← البريد الإلكتروني
+      وضع المحاكاة: البريد الصادر مش مفعّل لسه — السجل اتحفظ. فعّل الإرسال الحقيقي من: الإعدادات ← البريد الإلكتروني
     </p>
   )
 }

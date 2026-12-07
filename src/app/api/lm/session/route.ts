@@ -3,13 +3,11 @@ import { checkAdminPassword, pruneVerifyEvents } from '@/lib/lm'
 import { setLmSession, clearLmSession, isLmAuthed } from '@/lib/lm-session'
 import { rateLimit, resetRateLimit, sweepIfNeeded, clientIp } from '@/lib/rate-limit'
 
-// ============================================================
 // جلسة لوحة تراخيص Axentro
 // POST   تسجيل دخول (كلمة المرور → كوكي موقّع httpOnly)
 // GET    فحص الجلسة
 // DELETE تسجيل خروج
 // محمي: 5 محاولات دخول كل 10 دقائق لكل IP
-// ============================================================
 
 export async function GET() {
   const authed = await isLmAuthed()

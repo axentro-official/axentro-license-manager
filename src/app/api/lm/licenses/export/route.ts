@@ -3,9 +3,7 @@ import { db, dbReady } from '@/lib/db'
 import { isLmAuthed } from '@/lib/lm-session'
 import { durationLabel } from '@/lib/lm'
 
-// ============================================================
 // GET /api/lm/licenses/export — نسخة احتياطية CSV لكل التراخيص
-// ============================================================
 
 function csvCell(v: string | number | null | undefined): string {
   const s = String(v ?? '')

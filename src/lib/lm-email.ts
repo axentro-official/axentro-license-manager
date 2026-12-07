@@ -6,12 +6,10 @@ import { db, dbReady } from '@/lib/db'
 import { addLog, getLmSetting } from '@/lib/lm'
 import { UNIT_LABELS } from '@/lib/lm-messages'
 
-// ============================================================
 // AXENTRO License Manager — البريد الصادر
 // قالب إيميلات AXENTRO الرسمي:
 // بادج ملوّن + جدول تفاصيل + QR "Scan Me > Click On Me"
 // الإرسال عبر Gmail SMTP (App Password) — وبدون توثيق يُسجَّل وضع المحاكاة
-// ============================================================
 
 // ---------- تشفير App Password في قاعدة البيانات (AES-256-GCM) ----------
 const LM_SECRET = process.env.LM_SECRET ?? 'axentro-license-manager-2026'
@@ -117,7 +115,6 @@ function qrSrc(): string {
 // صورة ورابط QR: صفحة التواصل ← https://axentro.site/links.html
 const AXENTRO_SITE_URL = 'https://axentro.site/'
 const AXENTRO_LINKS_URL = 'https://axentro.site/links.html'
-
 
 // ---------- توقيع Axentro الشخصي وصوره المضمّنة داخل الرسالة ----------
 function getEmailSignatureAttachments() {
@@ -358,7 +355,7 @@ export async function sendLicenseEmail(
   let tpl: Parameters<typeof renderEmailHtml>[0]
 
   if (kind === 'new') {
-    subject = `✨ اشتراك جديد: ${l.clientName} — مفتاح التفعيل ${l.key}`
+    subject = `اشتراك جديد: ${l.clientName} — مفتاح التفعيل ${l.key}`
     tpl = {
       kind,
       projectName: project,
@@ -379,7 +376,7 @@ export async function sendLicenseEmail(
       qrSrc: qr,
     }
   } else if (kind === 'lifetime') {
-    subject = `🎉 ترخيص مدى الحياة تم تفعيله لـ ${l.clientName}`
+    subject = `ترخيص مدى الحياة تم تفعيله لـ ${l.clientName}`
     tpl = {
       kind,
       projectName: project,
@@ -398,7 +395,7 @@ export async function sendLicenseEmail(
     }
   } else if (kind === 'renewed') {
     const added = opts.addedValue ?? 1
-    subject = `🔄 تجديد اشتراك: ${l.clientName} (+${added} ${unitAr})`
+    subject = `تجديد اشتراك: ${l.clientName} (+${added} ${unitAr})`
     tpl = {
       kind,
       projectName: project,
@@ -416,7 +413,7 @@ export async function sendLicenseEmail(
       qrSrc: qr,
     }
   } else if (kind === 'warning') {
-    subject = `⚠️ تنبيه: اشتراك ${l.clientName} على وشك الانتهاء`
+    subject = `تنبيه: اشتراك ${l.clientName} على وشك الانتهاء`
     tpl = {
       kind,
       projectName: project,
@@ -437,7 +434,7 @@ export async function sendLicenseEmail(
       qrSrc: qr,
     }
   } else {
-    subject = `🛑 انتهى اشتراك: ${l.clientName}`
+    subject = `انتهى اشتراك: ${l.clientName}`
     tpl = {
       kind,
       projectName: project,
@@ -490,17 +487,15 @@ export async function sendTestEmail(): Promise<EmailSendResult> {
   return deliver({
     setting,
     recipients: [setting.adminEmail],
-    subject: `🧪 إيميل تجريبي من Axentro License Manager — ${fmtCairo(new Date())}`,
+    subject: `إيميل تجريبي من Axentro License Manager — ${fmtCairo(new Date())}`,
     html,
     kind: 'test',
     licenseId: null,
   })
 }
 
-// ============================================================
 // فحص وإرسال التنبيهات — نفس checkAndSendAlerts القديم
 // تنبيه قبل الانتهاء بنسبة المدة + رسالة انتهاء + تحويل الحالة
-// ============================================================
 export interface AlertScanResult {
   warnings: number
   expired: number

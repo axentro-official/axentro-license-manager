@@ -2,11 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db, dbReady } from '@/lib/db'
 import { isLmAuthed } from '@/lib/lm-session'
 
-// ============================================================
 // /api/lm/projects — إدارة مشاريع Axentro
 // GET  القائمة + عدد التراخيص
 // POST إضافة مشروع
-// ============================================================
 
 export async function GET() {
   await dbReady()

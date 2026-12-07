@@ -1,9 +1,7 @@
 'use client'
 
-// ============================================================
 // لوحة التراخيص — توثيق رابط التحقق الموحد
 // رابط واحد لكل المشاريع — بديل Google Apps Script
-// ============================================================
 
 import { useEffect, useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -227,7 +225,7 @@ export default function ApiDocsSection() {
       {/* بيانات الجهاز داخل اللوحة */}
       <Card className="border-ax-accent/25 bg-ax-accent/[0.03]">
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-extrabold text-neutral-200">🕵️ بيانات جهاز العميل داخل لوحتك</CardTitle>
+          <CardTitle className="text-sm font-extrabold text-neutral-200">بيانات جهاز العميل داخل لوحتك</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm leading-7 text-neutral-400">
           <p>

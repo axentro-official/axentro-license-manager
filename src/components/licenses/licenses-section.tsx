@@ -1,10 +1,5 @@
 'use client'
 
-// ============================================================
-// لوحة التراخيص — قسم التراخيص (جدول سطح المكتب + كروت موبايل)
-// المفتاح: نسخ بضغطة + عين للكشف + فتح صفحة التفاصيل المستقلة
-// ============================================================
-
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -21,17 +16,22 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import {
   Ban,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
   Download,
-  Eye,
+  ExternalLink,
   Fingerprint,
   KeyRound,
   MoreHorizontal,
+  PanelLeftOpen,
   Plus,
   RefreshCw,
   Trash2,
@@ -50,6 +50,7 @@ import {
 } from './lm-shared'
 import { MaskedKey } from './masked-key'
 import { CreateLicenseDialog, DeleteLicenseDialog, RenewDialog } from './license-dialogs'
+import LicenseQuickView from './license-quick-view'
 
 interface ListResponse {
   items: LmLicense[]
@@ -80,8 +81,23 @@ export default function LicensesSection({
   const [createOpen, setCreateOpen] = useState(false)
   const [renewTarget, setRenewTarget] = useState<LmLicense | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<LmLicense | null>(null)
+  const [quickTarget, setQuickTarget] = useState<LmLicense | null>(null)
+  const [pageSize, setPageSize] = useState(20)
 
-  const pageSize = 20
+  const copyKey = async (l: LmLicense) => {
+    try {
+      await navigator.clipboard.writeText(l.key)
+      toast({ title: 'تم نسخ المفتاح' })
+    } catch {
+      toast({ title: 'تعذر النسخ', variant: 'destructive' })
+    }
+  }
+
+  const openQuick = (l: LmLicense) => setQuickTarget(l)
+  const rowClick = (e: React.MouseEvent, l: LmLicense) => {
+    if ((e.target as HTMLElement).closest('button,a,input,[role="menuitem"]')) return
+    openQuick(l)
+  }
 
   const load = useCallback(
     async (query: string, st: string, proj: string, pg: number) => {
@@ -136,7 +152,7 @@ export default function LicensesSection({
         method: 'PATCH',
         body: JSON.stringify({ action }),
       })
-      toast({ title: action === 'suspend' ? '🛑 تم إيقاف الترخيص' : '✅ تم تفعيل الترخيص' })
+      toast({ title: action === 'suspend' ? 'تم إيقاف الترخيص' : 'تم تفعيل الترخيص' })
       void load(q, status, projectId, page)
     } catch (e) {
       toast({ title: e instanceof Error ? e.message : 'خطأ', variant: 'destructive' })
@@ -304,7 +320,8 @@ export default function LicensesSection({
                     {items.map((l) => (
                       <tr
                         key={l.id}
-                        className="border-b border-neutral-900/80 transition-colors hover:bg-neutral-900/60"
+                        onClick={(e) => rowClick(e, l)}
+                        className="cursor-pointer border-b border-neutral-900/80 transition-colors hover:bg-neutral-900/60"
                       >
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-1">
@@ -335,7 +352,7 @@ export default function LicensesSection({
                         <td className="px-4 py-3 text-xs text-neutral-400">{l.durationText}</td>
                         <td className="px-4 py-3">
                           <p className="tnum text-xs text-neutral-300">
-                            {l.endDate ? fmtDT(l.endDate) : 'غير محدود ♾️'}
+                            {l.endDate ? fmtDT(l.endDate) : 'مدى الحياة'}
                           </p>
                           {l.status === 'Active' && l.endDate ? (
                             <p className="text-[10px] text-neutral-400">متبقي {leftText(l)}</p>
@@ -354,10 +371,10 @@ export default function LicensesSection({
                                 <Fingerprint className="h-3.5 w-3.5" /> مقفول
                               </span>
                               {deviceLine(l) ? (
-                                <p className="text-[10px] text-neutral-400">🖥️ {deviceLine(l)}</p>
+                                <p className="text-[10px] text-neutral-400">{deviceLine(l)}</p>
                               ) : null}
                               {locationLine(l) ? (
-                                <p className="text-[10px] text-neutral-400">📍 {locationLine(l)}</p>
+                                <p className="text-[10px] text-neutral-400">{locationLine(l)}</p>
                               ) : null}
                               {l.deviceIp ? (
                                 <p className="tnum text-[10px] text-neutral-400" dir="ltr">
@@ -372,7 +389,9 @@ export default function LicensesSection({
                         <td className="px-4 py-3 text-center">
                           <LicenseActionsMenu
                             l={l}
+                            onQuick={() => openQuick(l)}
                             onDetails={() => onOpenDetails(l.id)}
+                            onCopy={() => void copyKey(l)}
                             onRenew={() => setRenewTarget(l)}
                             onToggle={(a) => void toggleStatus(l, a)}
                             onDelete={() => setDeleteTarget(l)}
@@ -403,7 +422,9 @@ export default function LicensesSection({
                         />
                         <LicenseActionsMenu
                           l={l}
+                          onQuick={() => openQuick(l)}
                           onDetails={() => onOpenDetails(l.id)}
+                          onCopy={() => void copyKey(l)}
                           onRenew={() => setRenewTarget(l)}
                           onToggle={(a) => void toggleStatus(l, a)}
                           onDelete={() => setDeleteTarget(l)}
@@ -421,23 +442,23 @@ export default function LicensesSection({
                           {l.clientEmail}
                         </p>
                       ) : null}
-                      <p className="text-neutral-400">📦 {l.projectName}</p>
+                      <p className="text-neutral-400">{l.projectName}</p>
                       <p className="text-neutral-400">
-                        ⏱️ {l.durationText}
+                        {l.durationText}
                         {l.endDate ? (
                           <>
                             {' '}
                             — ينتهي <span className="tnum">{fmtDT(l.endDate)}</span>
                           </>
                         ) : (
-                          ' — غير محدود ♾️'
+                          ' — مدى الحياة'
                         )}
                       </p>
                       {l.hasDevice ? (
                         <p className="text-[11px] text-emerald-400">
                           <Fingerprint className="mr-0.5 inline h-3 w-3" /> مقفول على جهاز
                           {deviceLine(l) ? ` — ${deviceLine(l)}` : ''}
-                          {locationLine(l) ? ` — 📍 ${locationLine(l)}` : ''}
+                          {locationLine(l) ? ` — ${locationLine(l)}` : ''}
                         </p>
                       ) : (
                         <p className="text-[11px] text-neutral-500">لم يقفل على جهاز بعد</p>
@@ -448,9 +469,9 @@ export default function LicensesSection({
                       size="sm"
                       variant="outline"
                       className="mt-3 w-full border-neutral-700 text-neutral-300 hover:bg-neutral-800"
-                      onClick={() => onOpenDetails(l.id)}
+                      onClick={() => openQuick(l)}
                     >
-                      <Eye className="h-4 w-4" /> فتح التفاصيل والسجلات
+                      <PanelLeftOpen className="h-4 w-4" /> فتح بطاقة الترخيص
                     </Button>
                   </div>
                 ))}
@@ -458,36 +479,40 @@ export default function LicensesSection({
             </>
           )}
 
-          {/* ترقيم الصفحات */}
-          {pages > 1 ? (
-            <div className="flex items-center justify-between border-t border-neutral-800 px-4 py-3">
-              <Button
-                size="sm"
-                variant="ghost"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => p - 1)}
-                className="text-neutral-400"
-              >
-                السابق
-              </Button>
-              <span className="tnum text-xs text-neutral-400">
-                صفحة {page} من {pages}
-              </span>
-              <Button
-                size="sm"
-                variant="ghost"
-                disabled={page >= pages}
-                onClick={() => setPage((p) => p + 1)}
-                className="text-neutral-400"
-              >
-                التالي
-              </Button>
-            </div>
+          {total > 0 ? (
+            <Pager
+              page={page}
+              pages={pages}
+              total={total}
+              pageSize={pageSize}
+              onPage={setPage}
+              onPageSize={(n) => {
+                setPageSize(n)
+                setPage(1)
+              }}
+            />
           ) : null}
         </CardContent>
       </Card>
 
-      {/* النوافذ */}
+      <LicenseQuickView
+        license={quickTarget}
+        open={!!quickTarget}
+        onOpenChange={(v) => !v && setQuickTarget(null)}
+        onOpenDetails={(id) => {
+          setQuickTarget(null)
+          onOpenDetails(id)
+        }}
+        onRenew={(l) => {
+          setQuickTarget(null)
+          setRenewTarget(l)
+        }}
+        onDelete={(l) => {
+          setQuickTarget(null)
+          setDeleteTarget(l)
+        }}
+        onChanged={reload}
+      />
       <CreateLicenseDialog
         open={createOpen}
         onOpenChange={setCreateOpen}
@@ -510,55 +535,176 @@ export default function LicensesSection({
   )
 }
 
-// ============================================================
-// قائمة إجراءات الترخيص — مشتركة بين الجدول والكروت
-// ============================================================
 function LicenseActionsMenu({
   l,
+  onQuick,
   onDetails,
+  onCopy,
   onRenew,
   onToggle,
   onDelete,
 }: {
   l: LmLicense
+  onQuick: () => void
   onDetails: () => void
+  onCopy: () => void
   onRenew: () => void
   onToggle: (a: 'suspend' | 'activate') => void
   onDelete: () => void
 }) {
+  const item = 'gap-2.5 rounded-lg px-2.5 py-2 text-[13px] focus:bg-white/5'
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button size="icon" variant="ghost" className="h-8 w-8 text-neutral-400" aria-label="إجراءات">
+        <Button
+          size="icon"
+          variant="ghost"
+          className="h-8 w-8 rounded-lg text-neutral-400 hover:bg-white/5 hover:text-neutral-100 data-[state=open]:bg-white/10 data-[state=open]:text-ax-accent"
+          aria-label="إجراءات الترخيص"
+        >
           <MoreHorizontal className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="border-neutral-800 bg-neutral-900 text-neutral-200">
-        <DropdownMenuItem onClick={onDetails}>
-          <Eye className="h-4 w-4" /> التفاصيل والسجل
+      <DropdownMenuContent
+        align="end"
+        sideOffset={6}
+        className="w-60 rounded-xl border-white/10 bg-neutral-900/95 p-1.5 text-neutral-200 shadow-2xl shadow-black/50 backdrop-blur"
+      >
+        <DropdownMenuLabel className="px-2.5 pb-2 pt-1.5">
+          <p className="truncate text-sm font-extrabold text-neutral-100">{l.clientName}</p>
+          <p className="truncate text-[11px] font-normal text-neutral-500" dir="ltr">
+            {l.key.slice(0, 7)}••••
+          </p>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator className="bg-white/10" />
+        <DropdownMenuItem onClick={onQuick} className={item}>
+          <PanelLeftOpen className="h-4 w-4 text-ax-accent" /> فتح بطاقة الترخيص
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={onRenew} disabled={l.durationUnit === 'lifetime'}>
-          🔄 تجديد
+        <DropdownMenuItem onClick={onDetails} className={item}>
+          <ExternalLink className="h-4 w-4 text-neutral-400" /> السجلات وعمليات التحقق
         </DropdownMenuItem>
-        <DropdownMenuSeparator className="bg-neutral-800" />
+        <DropdownMenuItem onClick={onCopy} className={item}>
+          <Copy className="h-4 w-4 text-neutral-400" /> نسخ المفتاح
+        </DropdownMenuItem>
+        <DropdownMenuSeparator className="bg-white/10" />
+        <DropdownMenuItem onClick={onRenew} disabled={l.durationUnit === 'lifetime'} className={item}>
+          <RefreshCw className="h-4 w-4 text-neutral-400" /> تجديد المدة
+        </DropdownMenuItem>
         {l.status === 'Active' ? (
-          <DropdownMenuItem onClick={() => onToggle('suspend')} className="text-orange-400">
-            <Ban className="h-4 w-4" /> إيقاف
+          <DropdownMenuItem onClick={() => onToggle('suspend')} className={`${item} text-orange-300 focus:text-orange-200`}>
+            <Ban className="h-4 w-4" /> إيقاف مؤقت
           </DropdownMenuItem>
         ) : (
           <DropdownMenuItem
             onClick={() => onToggle('activate')}
-            className="text-emerald-400"
+            className={`${item} text-emerald-300 focus:text-emerald-200`}
             disabled={l.status === 'Expired'}
           >
-            <CheckCircle2 className="h-4 w-4" /> تفعيل
+            <CheckCircle2 className="h-4 w-4" /> إعادة التفعيل
           </DropdownMenuItem>
         )}
-        <DropdownMenuSeparator className="bg-neutral-800" />
-        <DropdownMenuItem onClick={onDelete} className="text-red-400">
-          <Trash2 className="h-4 w-4" /> حذف
+        <DropdownMenuSeparator className="bg-white/10" />
+        <DropdownMenuItem onClick={onDelete} className={`${item} text-red-300 focus:bg-red-500/10 focus:text-red-200`}>
+          <Trash2 className="h-4 w-4" /> حذف الترخيص
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+  )
+}
+
+function Pager({
+  page,
+  pages,
+  total,
+  pageSize,
+  onPage,
+  onPageSize,
+}: {
+  page: number
+  pages: number
+  total: number
+  pageSize: number
+  onPage: (p: number) => void
+  onPageSize: (n: number) => void
+}) {
+  const from = (page - 1) * pageSize + 1
+  const to = Math.min(total, page * pageSize)
+  const nums: Array<number | '…'> = []
+  for (let p = 1; p <= pages; p++) {
+    if (p === 1 || p === pages || Math.abs(p - page) <= 1) nums.push(p)
+    else if (nums[nums.length - 1] !== '…') nums.push('…')
+  }
+  const go = (p: number) => {
+    onPage(Math.min(pages, Math.max(1, p)))
+    try {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    } catch {
+      window.scrollTo(0, 0)
+    }
+  }
+  return (
+    <div className="flex flex-col gap-3 border-t border-neutral-800 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-center gap-2 text-xs text-neutral-400">
+        <span className="tnum">
+          عرض {from}–{to} من {total}
+        </span>
+        <Select value={String(pageSize)} onValueChange={(v) => onPageSize(Number(v))}>
+          <SelectTrigger className="h-8 w-[88px] border-neutral-800 bg-neutral-900/70 text-xs">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="border-neutral-800 bg-neutral-900 text-neutral-100">
+            {[10, 20, 50, 100].map((n) => (
+              <SelectItem key={n} value={String(n)}>
+                {n} / صفحة
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      {pages > 1 ? (
+        <nav className="flex items-center justify-center gap-1" aria-label="التنقل بين الصفحات">
+          <Button
+            size="icon"
+            variant="ghost"
+            className="h-8 w-8 text-neutral-400"
+            disabled={page <= 1}
+            onClick={() => go(page - 1)}
+            aria-label="الصفحة السابقة"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+          {nums.map((n, i) =>
+            n === '…' ? (
+              <span key={`gap-${i}`} className="px-1 text-xs text-neutral-600">
+                …
+              </span>
+            ) : (
+              <Button
+                key={n}
+                size="sm"
+                variant="ghost"
+                onClick={() => go(n)}
+                aria-current={n === page ? 'page' : undefined}
+                className={`h-8 min-w-8 px-2 text-xs tnum ${
+                  n === page ? 'bg-ax-accent font-bold text-ax-btn-text hover:bg-ax-accent' : 'text-neutral-400 hover:bg-white/5'
+                }`}
+              >
+                {n}
+              </Button>
+            )
+          )}
+          <Button
+            size="icon"
+            variant="ghost"
+            className="h-8 w-8 text-neutral-400"
+            disabled={page >= pages}
+            onClick={() => go(page + 1)}
+            aria-label="الصفحة التالية"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+        </nav>
+      ) : null}
+    </div>
   )
 }

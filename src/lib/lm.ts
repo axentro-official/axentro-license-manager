@@ -15,10 +15,8 @@ import { durationLabel, timeLeftParts } from '@/lib/lm-messages'
 import type { LmUnit } from '@/lib/lm-messages'
 export type { LmUnit }
 
-// ============================================================
 // AXENTRO License Manager — النواة
 // كلمات مرور مشفّرة (scrypt) + جلسات موقّعة (HMAC) + مفاتيح AX-
-// ============================================================
 
 // ---------- كلمات المرور ----------
 export function hashPassword(pw: string): string {

@@ -5,11 +5,9 @@ import { getPublicKey } from '@/lib/lm-sign'
 import { getLmSetting, hashPassword, verifyPassword, isDefaultPassword } from '@/lib/lm'
 import { emailStatusInfo, encryptSecret } from '@/lib/lm-email'
 
-// ============================================================
 // /api/lm/settings
 // GET  الإعدادات الحالية
 // PUT  تعديل نسبة التنبيه / بيانات البراند / كلمة المرور
-// ============================================================
 
 export async function GET() {
   if (!(await isLmAuthed())) return NextResponse.json({ error: 'غير مصرح' }, { status: 401 })

@@ -10,13 +10,11 @@ import {
   addLog,
 } from '@/lib/lm'
 
-// ============================================================
 // POST /api/lm/licenses/import — ترحيل التراخيص القديمة من Google Sheets
 // يستقبل نصًا ملصوقًا (TSV من نسخ الجدول مباشرة أو CSV)
 // الأعمدة المتوقعة (بنفس ترتيب الشيت القديم):
 // license_key | client_name | client_email | start_date | duration_value
 // | duration_unit | end_date | status | notes | alert_sent | device_fp | last_device
-// ============================================================
 
 function parseDateRobust(s: string): Date | null {
   const v = s.trim()

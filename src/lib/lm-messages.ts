@@ -1,7 +1,5 @@
-// ============================================================
 // AXENTRO License Manager — أدوات خالصة (تصلح للسيرفر والكلاينت)
 // المدد، الرسائل الجاهزة للعملاء، تنسيق الوقت
-// ============================================================
 
 export const LM_UNITS = ['minutes', 'hour', 'day', 'month', 'year', 'lifetime'] as const
 export type LmUnit = (typeof LM_UNITS)[number]

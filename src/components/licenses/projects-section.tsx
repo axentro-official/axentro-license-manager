@@ -1,9 +1,7 @@
 'use client'
 
-// ============================================================
 // لوحة التراخيص — قسم المشاريع
 // كل برامج Axentro في مكان واحد
-// ============================================================
 
 import { useCallback, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -88,7 +86,7 @@ export default function ProjectsSection({ refreshKey }: { refreshKey: number }) 
           method: 'POST',
           body: JSON.stringify({ name: name.trim(), description }),
         })
-        toast({ title: 'تمت إضافة المشروع 🎉' })
+        toast({ title: 'تمت إضافة المشروع' })
       }
       setDialogOpen(false)
       void load()

@@ -1,9 +1,7 @@
 'use client'
 
-// ============================================================
 // لوحة التراخيص — الإعدادات
 // نسبة التنبيه + كلمة المرور + بيانات البراند + البريد الصادر
-// ============================================================
 
 import { useCallback, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -91,7 +89,7 @@ export default function SettingsSection({
         method: 'PUT',
         body: JSON.stringify({ alertPercent: Number(alertPercent), adminEmail, brandLink }),
       })
-      toast({ title: 'تم حفظ الإعدادات ✅' })
+      toast({ title: 'تم حفظ الإعدادات' })
       onChanged()
       void load()
     } catch (e) {
@@ -116,7 +114,7 @@ export default function SettingsSection({
           },
         }),
       })
-      toast({ title: 'تم حفظ إعدادات البريد ✅' })
+      toast({ title: 'تم حفظ إعدادات البريد' })
       setSmtpPass('')
       onChanged()
       await load()
@@ -135,7 +133,7 @@ export default function SettingsSection({
         method: 'POST',
         body: JSON.stringify({ action: 'test' }),
       })
-      if (r.status === 'sent') toast({ title: '🧪 الإيميل التجريبي اتبعت — افتح بريد الإدارة وشوفه!' })
+      if (r.status === 'sent') toast({ title: 'الإيميل التجريبي اتبعت — افتح بريد الإدارة وشوفه!' })
       else if (r.status === 'simulated')
         toast({ title: 'وضع المحاكاة: اكتب بريد جوجل + App Password واحفظ الأول', variant: 'destructive' })
       else toast({ title: `فشل الإرسال: ${r.error ?? 'خطأ غير معروف'}`, variant: 'destructive' })
@@ -158,7 +156,7 @@ export default function SettingsSection({
         method: 'PUT',
         body: JSON.stringify({ currentPassword, newPassword }),
       })
-      toast({ title: 'تم تغيير كلمة المرور 🔒 — سجّل دخول من جديد' })
+      toast({ title: 'تم تغيير كلمة المرور، سجّل دخول من جديد' })
       onLogout()
     } catch (e) {
       toast({ title: e instanceof Error ? e.message : 'خطأ', variant: 'destructive' })
@@ -252,7 +250,7 @@ export default function SettingsSection({
             <Mail className="h-4 w-4 text-ax-accent" /> البريد الإلكتروني (الإرسال التلقائي)
             {emailInfo?.configured ? (
               <Badge variant="outline" className="border-emerald-500/40 text-emerald-400">
-                مفعّل ✅
+                مفعّل
               </Badge>
             ) : (
               <Badge variant="outline" className="border-amber-500/40 text-amber-400">
@@ -375,7 +373,7 @@ export default function SettingsSection({
             <p className="text-xs font-extrabold text-neutral-300">سجل الإيميلات (آخر 25)</p>
             {emailLogs.length === 0 ? (
               <p className="rounded-xl border border-neutral-800 bg-neutral-950 px-4 py-3 text-xs text-neutral-400">
-                لسه مفيش إيميلات — أول ترخيص جديد هيسجّل هنا 📧
+                لسه مفيش إيميلات — أول ترخيص جديد هيسجّل هنا
               </p>
             ) : (
               <div className="max-h-72 space-y-1.5 overflow-y-auto nice-scroll pr-1">

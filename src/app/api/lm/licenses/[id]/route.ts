@@ -13,12 +13,10 @@ import {
 } from '@/lib/lm'
 import { sendLicenseEmail, type EmailSendResult } from '@/lib/lm-email'
 
-// ============================================================
 // /api/lm/licenses/[id]
 // GET    تفاصيل + سجل النشاط
 // PATCH  تجديد / إيقاف / تفعيل / إعادة تعيين الجهاز / تعديل / تسجيل تنبيه
 // DELETE حذف الترخيص
-// ============================================================
 
 type Ctx = { params: Promise<{ id: string }> }
 

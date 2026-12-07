@@ -4,9 +4,7 @@ import { isLmAuthed } from '@/lib/lm-session'
 import { getLmSetting, runMaintenance, timeLeftParts, logActionLabel } from '@/lib/lm'
 import { maybeCheckAlerts } from '@/lib/lm-email'
 
-// ============================================================
 // GET /api/lm/overview — إحصائيات لوحة التراخيص
-// ============================================================
 
 export async function GET() {
   if (!(await isLmAuthed())) {
