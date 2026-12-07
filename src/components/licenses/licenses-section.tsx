@@ -217,7 +217,7 @@ export default function LicensesSection({
             setStatus(v)
           }}
         >
-          <SelectTrigger className="h-9 w-32 bg-neutral-900/70 border-neutral-800">
+          <SelectTrigger className="h-9 min-w-0 flex-1 bg-neutral-900/70 border-neutral-800 sm:w-32 sm:flex-none">
             <SelectValue />
           </SelectTrigger>
           <SelectContent className="border-neutral-800 bg-neutral-900 text-neutral-100">
@@ -235,7 +235,7 @@ export default function LicensesSection({
             setProjectId(v)
           }}
         >
-          <SelectTrigger className="h-9 w-48 bg-neutral-900/70 border-neutral-800">
+          <SelectTrigger className="h-9 min-w-0 flex-1 bg-neutral-900/70 border-neutral-800 sm:w-48 sm:flex-none">
             <SelectValue />
           </SelectTrigger>
           <SelectContent className="border-neutral-800 bg-neutral-900 text-neutral-100">
@@ -302,7 +302,7 @@ export default function LicensesSection({
           ) : (
             <>
               {/* ===== جدول سطح المكتب والتابلت ===== */}
-              <div className="nice-scroll hidden overflow-x-auto md:block">
+              <div className="nice-scroll hidden overflow-x-auto lg:block">
                 <table className="w-full min-w-[900px] text-sm">
                   <thead>
                     <tr className="border-b border-neutral-800 text-right text-[11px] text-neutral-400">
@@ -404,7 +404,7 @@ export default function LicensesSection({
               </div>
 
               {/* ===== كروت الموبايل ===== */}
-              <div className="space-y-3 p-3 md:hidden">
+              <div className="grid gap-3 p-3 sm:grid-cols-2 lg:hidden">
                 {items.map((l) => (
                   <div key={l.id} className="rounded-2xl border border-neutral-800 bg-neutral-950/60 p-4">
                     <div className="flex items-center justify-between gap-2">

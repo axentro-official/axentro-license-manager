@@ -128,14 +128,14 @@ export default function LicenseManagerView() {
           >
             <Wordmark textSize="text-lg sm:text-xl" iconSize="h-5 w-5 sm:h-6 sm:w-6" />
           </button>
-          <span className="hidden border-s border-white/10 ps-3 text-[11px] leading-4 text-neutral-500 md:block">
+          <span className="hidden border-s border-white/10 ps-3 text-[11px] leading-4 text-neutral-500 xl:block">
             لوحة إدارة
             <br className="hidden lg:block" /> التراخيص
           </span>
 
           {/* تنقل سطح المكتب والتابلت — md وأعلى */}
           <nav
-            className="nice-scroll mx-auto hidden items-center gap-1 overflow-x-auto md:flex"
+            className="nice-scroll mx-auto hidden items-center gap-1 overflow-x-auto lg:flex"
             aria-label="أقسام اللوحة"
           >
             {NAV.map((item) => {
@@ -160,7 +160,7 @@ export default function LicenseManagerView() {
             })}
           </nav>
 
-          <div className="ms-auto flex items-center gap-1 md:ms-0">
+          <div className="ms-auto flex items-center gap-1 lg:ms-0">
             <Button
               variant="ghost"
               size="icon"
@@ -175,7 +175,7 @@ export default function LicenseManagerView() {
             <Button
               variant="ghost"
               size="icon"
-              className="text-neutral-400 md:hidden"
+              className="text-neutral-400 lg:hidden"
               onClick={() => setMenuOpen(true)}
               aria-label="فتح القائمة"
               aria-expanded={menuOpen}

@@ -300,7 +300,7 @@
 /* حماية: لو مكتبة النوافذ نسيت قفل الصفحة بعد الإغلاق، الصفحة ترجع تتحرك طبيعي */
 body:not(:has([role='dialog'][data-state='open'])):not(:has([role='alertdialog'][data-state='open'])) {
   pointer-events: auto !important;
-  overflow: visible !important;
+  overflow-y: visible !important;
 }
 
 /* مناطق الأمان لشاشات النوتش (iPhone) */
@@ -321,5 +321,39 @@ body:not(:has([role='dialog'][data-state='open'])):not(:has([role='alertdialog']
   select,
   textarea {
     font-size: 16px !important;
+  }
+}
+
+/* النوافذ تتسع لأي شاشة: أقصى ارتفاع الشاشة مع تمرير داخلي */
+[data-slot='dialog-content'],
+[data-slot='alert-dialog-content'] {
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* الموبايل: مساحات أريح للنوافذ وتكبير أهداف اللمس الصغيرة */
+@media (max-width: 639px) {
+  [data-slot='dialog-content'],
+  [data-slot='alert-dialog-content'] {
+    padding: 1.1rem;
+    max-width: calc(100% - 1.25rem);
+  }
+  .ax-shell [role='menuitem'] {
+    min-height: 40px;
+  }
+}
+
+/* منع أي تمدد أفقي للصفحة على أي جهاز */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+@supports (overflow: clip) {
+  html,
+  body {
+    overflow-x: clip;
   }
 }
