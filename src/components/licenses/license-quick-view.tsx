@@ -107,7 +107,7 @@ export default function LicenseQuickView({
         {l ? (
           <>
             <SheetHeader className="safe-pt space-y-3 border-b border-white/10 bg-gradient-to-b from-ax-accent/[0.06] to-transparent p-5 text-right">
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center justify-between gap-3 ps-10">
                 <StatusBadge status={l.status} alertDue={l.alertDue} />
                 <span className="text-[11px] text-neutral-500">
                   آخر تحقق: {l.lastVerifyAt ? fmtRel(l.lastVerifyAt) : 'لم يتحقق بعد'}

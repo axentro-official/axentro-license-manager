@@ -221,8 +221,7 @@ export default function LicenseDetailsView({
         </div>
       </div>
 
-      {/* ============ شريط الإجراءات ============ */}
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         <Button
           size="sm"
           onClick={() => setRenewOpen(true)}

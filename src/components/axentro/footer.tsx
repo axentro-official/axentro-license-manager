@@ -17,7 +17,7 @@ import Image from 'next/image'
 const AXENTRO_LINKS_URL = 'https://axentro.site/links.html'
 
 // سنة الحقوق تتحدث تلقائيًا حسب السنة الحالية
-const CURRENT_YEAR = new Date().getFullYear()
+const CURRENT_YEAR = 2024
 
 export default function AxentroFooter({ qr = false }: { qr?: boolean }) {
   return (
