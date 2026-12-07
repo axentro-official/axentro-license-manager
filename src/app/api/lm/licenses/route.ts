@@ -43,6 +43,7 @@ export async function GET(req: NextRequest) {
       ]
     }
     if (['Active', 'Suspended', 'Expired'].includes(status)) where.status = status
+    if (status === 'lifetime') where.durationUnit = 'lifetime'
     if (projectId) where.projectId = projectId
 
     const [rows, total, setting] = await Promise.all([

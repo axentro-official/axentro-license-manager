@@ -357,3 +357,20 @@ body {
     overflow-x: clip;
   }
 }
+
+/* عنوان النوافذ (الأيقونة + النص) على الشمال، وزر الإغلاق لوحده على اليمين بدون تراكب */
+[data-slot='dialog-content'] [data-slot='dialog-title'] {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  text-align: left;
+  padding-inline-start: 2.75rem;
+  line-height: 1.5;
+}
+[data-slot='dialog-content'] > button[data-slot='dialog-close'],
+[data-slot='dialog-content'] > button.absolute {
+  right: 1rem;
+  left: auto;
+  top: 1rem;
+}
