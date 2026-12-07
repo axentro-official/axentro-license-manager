@@ -12,6 +12,7 @@ import {
   BadgeCheck,
   Ban,
   CalendarClock,
+  ChevronLeft,
   KeyRound,
   Infinity as InfinityIcon,
   RefreshCw,
@@ -30,7 +31,7 @@ export default function OverviewSection({
   onGoTab,
 }: {
   refreshKey: number
-  onGoTab: (t: 'licenses' | 'alerts') => void
+  onGoTab: (t: 'licenses' | 'alerts', status?: string, projectId?: string) => void
 }) {
   const [data, setData] = useState<LmOverview | null>(null)
   const [loading, setLoading] = useState(true)
@@ -61,17 +62,18 @@ export default function OverviewSection({
   const c = data?.counts
 
   const cards = [
-    { label: 'إجمالي التراخيص', value: c?.total, icon: KeyRound, tone: 'text-neutral-200' },
-    { label: 'نشطة الآن', value: c?.active, icon: BadgeCheck, tone: 'text-emerald-400' },
+    { label: 'إجمالي التراخيص', value: c?.total, icon: KeyRound, tone: 'text-neutral-200', go: () => onGoTab('licenses', 'all') },
+    { label: 'نشطة الآن', value: c?.active, icon: BadgeCheck, tone: 'text-emerald-400', go: () => onGoTab('licenses', 'Active') },
     {
       label: `تنتهي قريبًا (${data?.alertPercent ?? 20}%)`,
       value: c?.expiringSoon,
       icon: AlertTriangle,
       tone: 'text-amber-400',
+      go: () => onGoTab('alerts'),
     },
-    { label: 'منتهية', value: c?.expired, icon: ShieldX, tone: 'text-red-400' },
-    { label: 'موقوفة', value: c?.suspended, icon: Ban, tone: 'text-orange-400' },
-    { label: 'مدى الحياة', value: c?.lifetime, icon: InfinityIcon, tone: 'text-violet-400' },
+    { label: 'منتهية', value: c?.expired, icon: ShieldX, tone: 'text-red-400', go: () => onGoTab('licenses', 'Expired') },
+    { label: 'موقوفة', value: c?.suspended, icon: Ban, tone: 'text-orange-400', go: () => onGoTab('licenses', 'Suspended') },
+    { label: 'مدى الحياة', value: c?.lifetime, icon: InfinityIcon, tone: 'text-violet-400', go: () => onGoTab('licenses', 'lifetime') },
   ]
 
   const maxProjectTotal = Math.max(1, ...(data?.byProject.map((p) => p.total) ?? [1]))
@@ -106,7 +108,20 @@ export default function OverviewSection({
         {cards.map((card) => {
           const Icon = card.icon
           return (
-            <Card key={card.label} className="border-neutral-800 bg-neutral-900/50">
+            <Card
+              key={card.label}
+              role="button"
+              tabIndex={0}
+              aria-label={`${card.label}: عرض التفاصيل`}
+              onClick={card.go}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  card.go()
+                }
+              }}
+              className="group cursor-pointer border-neutral-800 bg-neutral-900/50 transition-all hover:-translate-y-0.5 hover:border-ax-accent/40 hover:bg-neutral-900/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ax-accent/60 active:scale-[0.98]"
+            >
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <Icon className={`h-4 w-4 ${card.tone}`} />
@@ -116,7 +131,10 @@ export default function OverviewSection({
                     <span className={`text-2xl font-black tnum ${card.tone}`}>{card.value}</span>
                   )}
                 </div>
-                <p className="mt-2 text-[11px] font-bold text-neutral-400">{card.label}</p>
+                <p className="mt-2 flex items-center justify-between gap-1 text-[11px] font-bold text-neutral-400">
+                  {card.label}
+                  <ChevronLeft className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
+                </p>
               </CardContent>
             </Card>
           )
@@ -143,7 +161,16 @@ export default function OverviewSection({
               data!.expiring.map((l) => (
                 <div
                   key={l.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-amber-500/15 bg-amber-500/5 px-3.5 py-2.5"
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => {
+                    if ((e.target as HTMLElement).closest('button')) return
+                    onGoTab('alerts')
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') onGoTab('alerts')
+                  }}
+                  className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-amber-500/15 bg-amber-500/5 px-3.5 py-2.5 transition-colors hover:border-amber-500/40 hover:bg-amber-500/10"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-sm font-bold text-neutral-200">
@@ -169,7 +196,7 @@ export default function OverviewSection({
                 className="w-full text-xs text-amber-400 hover:text-amber-300"
                 onClick={() => onGoTab('alerts')}
               >
-                فتح مركز التنبيهات →
+                فتح مركز التنبيهات
               </Button>
             )}
           </CardContent>
@@ -188,7 +215,16 @@ export default function OverviewSection({
               <Skeleton className="h-24 rounded-xl bg-neutral-800" />
             ) : (
               data?.byProject.map((p) => (
-                <div key={p.id}>
+                <div
+                  key={p.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => onGoTab('licenses', 'all', p.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') onGoTab('licenses', 'all', p.id)
+                  }}
+                  className="-mx-2 cursor-pointer rounded-xl px-2 py-1.5 transition-colors hover:bg-white/5"
+                >
                   <div className="mb-1.5 flex items-center justify-between text-xs">
                     <span className="font-bold text-neutral-300">{p.name}</span>
                     <span className="text-neutral-400 tnum">

@@ -62,6 +62,8 @@ export default function LicenseManagerView() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [logoutOpen, setLogoutOpen] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
+  const [licStatus, setLicStatus] = useState('all')
+  const [licProject, setLicProject] = useState('all')
 
   // فحص الجلسة عند التحميل
   useEffect(() => {
@@ -82,9 +84,24 @@ export default function LicenseManagerView() {
   }, [])
 
   const goTab = useCallback((t: Tab) => {
+    setLicStatus('all')
+    setLicProject('all')
     setTab(t)
     setDetailId(null)
     setMenuOpen(false)
+  }, [])
+
+  const goFiltered = useCallback((t: 'licenses' | 'alerts', status = 'all', projectId = 'all') => {
+    setLicStatus(status)
+    setLicProject(projectId)
+    setTab(t)
+    setDetailId(null)
+    setMenuOpen(false)
+    try {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    } catch {
+      window.scrollTo(0, 0)
+    }
   }, [])
 
   const openDetails = useCallback((id: string) => {
@@ -273,9 +290,15 @@ export default function LicenseManagerView() {
             <LicenseDetailsView id={detailId} onBack={() => setDetailId(null)} onChanged={bumpRefresh} />
           ) : (
             <>
-              {tab === 'overview' && <OverviewSection refreshKey={refreshKey} onGoTab={goTab} />}
+              {tab === 'overview' && <OverviewSection refreshKey={refreshKey} onGoTab={goFiltered} />}
               {tab === 'licenses' && (
-                <LicensesSection refreshKey={refreshKey} onOpenDetails={openDetails} />
+                <LicensesSection
+                  key={`${licStatus}-${licProject}`}
+                  refreshKey={refreshKey}
+                  onOpenDetails={openDetails}
+                  initialStatus={licStatus}
+                  initialProject={licProject}
+                />
               )}
               {tab === 'projects' && <ProjectsSection refreshKey={refreshKey} />}
               {tab === 'alerts' && <AlertsSection refreshKey={refreshKey} />}

@@ -62,9 +62,13 @@ interface ListResponse {
 export default function LicensesSection({
   refreshKey,
   onOpenDetails,
+  initialStatus = 'all',
+  initialProject = 'all',
 }: {
   refreshKey: number
   onOpenDetails: (id: string) => void
+  initialStatus?: string
+  initialProject?: string
 }) {
   const { toast } = useToast()
   const [items, setItems] = useState<LmLicense[]>([])
@@ -74,8 +78,8 @@ export default function LicensesSection({
   const [projects, setProjects] = useState<LmProject[]>([])
 
   const [q, setQ] = useState('')
-  const [status, setStatus] = useState('all')
-  const [projectId, setProjectId] = useState('all')
+  const [status, setStatus] = useState(initialStatus)
+  const [projectId, setProjectId] = useState(initialProject)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const [createOpen, setCreateOpen] = useState(false)
@@ -171,6 +175,7 @@ export default function LicensesSection({
     Active: 'نشط',
     Suspended: 'موقوف',
     Expired: 'منتهي',
+    lifetime: 'مدى الحياة',
   } as const
 
   return (
@@ -217,7 +222,7 @@ export default function LicensesSection({
             setStatus(v)
           }}
         >
-          <SelectTrigger className="h-9 min-w-0 flex-1 bg-neutral-900/70 border-neutral-800 sm:w-32 sm:flex-none">
+          <SelectTrigger className="h-9 min-w-0 flex-1 bg-neutral-900/70 border-neutral-800 sm:w-36 sm:flex-none">
             <SelectValue />
           </SelectTrigger>
           <SelectContent className="border-neutral-800 bg-neutral-900 text-neutral-100">
