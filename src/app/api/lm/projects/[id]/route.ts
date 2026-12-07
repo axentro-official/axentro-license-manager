@@ -2,11 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db, dbReady } from '@/lib/db'
 import { isLmAuthed } from '@/lib/lm-session'
 
-// ============================================================
 // /api/lm/projects/[id]
 // PATCH  تعديل مشروع
 // DELETE حذف مشروع (مرفوض إذا كان فيه تراخيص)
-// ============================================================
 
 type Ctx = { params: Promise<{ id: string }> }
 

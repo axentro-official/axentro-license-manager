@@ -15,10 +15,8 @@ import { durationLabel, timeLeftParts } from '@/lib/lm-messages'
 import type { LmUnit } from '@/lib/lm-messages'
 export type { LmUnit }
 
-// ============================================================
 // AXENTRO License Manager — النواة
 // كلمات مرور مشفّرة (scrypt) + جلسات موقّعة (HMAC) + مفاتيح AX-
-// ============================================================
 
 // ---------- كلمات المرور ----------
 export function hashPassword(pw: string): string {
@@ -38,32 +36,40 @@ export function verifyPassword(pw: string, stored: string): boolean {
   }
 }
 
-// ---------- الجلسات (كوكي موقّع صالح 7 أيام) ----------
-const LM_SECRET = process.env.LM_SECRET ?? 'axentro-license-manager-2026'
+// ---------- الجلسات ----------
+// مفتاح التوقيع مشتق من LM_SECRET + هاش كلمة المرور (فيه salt عشوائي)،
+// فمش ممكن تخمينه حتى لو المتغير مش مضبوط، وتغيير كلمة المرور يلغي كل الجلسات.
 export const LM_COOKIE = 'ax_lm_session'
+const SESSION_TTL_MS = 7 * 86400000
 
-function sign(payload: string): string {
-  return crypto.createHmac('sha256', LM_SECRET).update(payload).digest('hex')
+function sessionKey(passwordHash: string): Buffer {
+  return crypto
+    .createHmac('sha256', process.env.LM_SECRET ?? '')
+    .update(`ax-lm-session|${passwordHash}`)
+    .digest()
 }
 
-export function createSessionToken(): string {
-  const exp = Date.now() + 7 * 86400000
-  return `${exp}.${sign(String(exp))}`
+function signWith(key: Buffer, payload: string): string {
+  return crypto.createHmac('sha256', key).update(payload).digest('hex')
 }
 
-export function isValidSessionToken(token: string | undefined | null): boolean {
+export function createSessionToken(passwordHash: string): string {
+  const exp = Date.now() + SESSION_TTL_MS
+  const nonce = crypto.randomBytes(12).toString('hex')
+  const payload = `${exp}.${nonce}`
+  return `${payload}.${signWith(sessionKey(passwordHash), payload)}`
+}
+
+export function isValidSessionToken(token: string | undefined | null, passwordHash: string): boolean {
   if (!token) return false
-  const dot = token.lastIndexOf('.')
-  if (dot <= 0) return false
-  const expStr = token.slice(0, dot)
-  const sig = token.slice(dot + 1)
+  const parts = token.split('.')
+  if (parts.length !== 3) return false
+  const [expStr, nonce, sig] = parts
   const exp = Number(expStr)
-  if (!Number.isFinite(exp) || exp < Date.now()) return false
-  try {
-    return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(sign(expStr)))
-  } catch {
-    return false
-  }
+  if (!Number.isFinite(exp) || exp < Date.now() || !/^[a-f0-9]{24}$/.test(nonce)) return false
+  const expected = signWith(sessionKey(passwordHash), `${expStr}.${nonce}`)
+  if (sig.length !== expected.length) return false
+  return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))
 }
 
 // ---------- توليد مفتاح موحّد باسم Axentro ----------
@@ -94,6 +100,37 @@ export async function getLmSetting() {
     // كلمة المرور الافتراضية لأول تشغيل — يُستحسن تغييرها من تبويب الرئيسية
     create: { id: 'app', passwordHash: hashPassword('ZG2026@'), alertPercent: 20 },
   })
+}
+
+/**
+ * فحص كلمة مرور المدير مع قفل دائم في قاعدة البيانات (يسري على كل السيرفرات):
+ * 10 محاولات خاطئة متتالية = قفل 15 دقيقة، ويتضاعف مع التكرار حتى 4 ساعات.
+ */
+export async function checkAdminPassword(
+  pw: string
+): Promise<{ ok: boolean; lockedMinutes: number; passwordHash: string }> {
+  const setting = await getLmSetting()
+  const now = new Date()
+  if (setting.loginLockedUntil && setting.loginLockedUntil > now) {
+    const mins = Math.max(1, Math.ceil((setting.loginLockedUntil.getTime() - now.getTime()) / 60000))
+    return { ok: false, lockedMinutes: mins, passwordHash: setting.passwordHash }
+  }
+  if (!verifyPassword(pw, setting.passwordHash)) {
+    const fails = setting.loginFails + 1
+    const lockMinutes = fails >= 10 ? Math.min(240, 15 * 2 ** Math.floor((fails - 10) / 5)) : 0
+    await db.adminSetting.update({
+      where: { id: 'app' },
+      data: {
+        loginFails: fails,
+        loginLockedUntil: lockMinutes ? new Date(now.getTime() + lockMinutes * 60000) : null,
+      },
+    })
+    return { ok: false, lockedMinutes: 0, passwordHash: setting.passwordHash }
+  }
+  if (setting.loginFails || setting.loginLockedUntil) {
+    await db.adminSetting.update({ where: { id: 'app' }, data: { loginFails: 0, loginLockedUntil: null } })
+  }
+  return { ok: true, lockedMinutes: 0, passwordHash: setting.passwordHash }
 }
 
 export function isDefaultPassword(storedHash: string): boolean {

@@ -1,11 +1,9 @@
 'use client'
 
-// ============================================================
 // AXENTRO® License Manager — الواجهة الرئيسية
 // لوحة مالك Axentro لإدارة تراخيص كل المشاريع
 // الهوية من الموقع الرسمي: #0a0a0c + ليموني #9fff00 + Outfit
 // التنقل: هيدر علوي على الشاشات الكبيرة + قائمة جانبية منزلقة للموبايل
-// ============================================================
 
 import { useCallback, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -294,9 +292,7 @@ export default function LicenseManagerView() {
   )
 }
 
-// ============================================================
 // شاشة تسجيل الدخول — محمية ومقيدة المحاولات
-// ============================================================
 function LoginView({ onLogin }: { onLogin: () => void }) {
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)

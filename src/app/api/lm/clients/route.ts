@@ -2,11 +2,9 @@ import { NextResponse } from 'next/server'
 import { db, dbReady } from '@/lib/db'
 import { isLmAuthed } from '@/lib/lm-session'
 
-// ============================================================
 // AXENTRO License Manager — قايمة العملاء السابقين
 // GET /api/lm/clients → عملاء مميزون (بالاسم والإيميل) لتعبئة
 // تلقائية عند إنشاء ترخيص جديد لعميل قديم
-// ============================================================
 
 export async function GET() {
   await dbReady()

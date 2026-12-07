@@ -1,14 +1,12 @@
 import 'server-only'
 import { db } from '@/lib/db'
 
-// ============================================================
 // AXENTRO — تهيئة قاعدة البيانات تلقائيًا (Bootstrap)
 // ينشئ كل الجداول والفهارس والمفاتيح الأجنبية أول مرة يعمل
 // التطبيق على قاعدة Postgres فارغة (Neon مثلاً) — بدون أي خطوة
 // يدوية: امنح التطبيق رابط القاعدة وسيتكفّى بالباقي وحده.
 // كل العبارات idempotent (IF NOT EXISTS) فيمكن استدعاؤها بأمان
 // في كل مرة، ويُنفَّذ الفحص مرة واحدة لكل عملية تشغيل.
-// ============================================================
 
 const TABLES: string[] = [
   `CREATE TABLE IF NOT EXISTS "Tenant" (
@@ -173,6 +171,9 @@ const COLUMN_UPGRADES: string[] = [
   `ALTER TABLE "AdminSetting" ADD COLUMN IF NOT EXISTS "smtpPort" INTEGER NOT NULL DEFAULT 465`,
   `ALTER TABLE "AdminSetting" ADD COLUMN IF NOT EXISTS "smtpUser" TEXT NOT NULL DEFAULT ''`,
   `ALTER TABLE "AdminSetting" ADD COLUMN IF NOT EXISTS "smtpPass" TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE "AdminSetting" ADD COLUMN IF NOT EXISTS "signingKey" TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE "AdminSetting" ADD COLUMN IF NOT EXISTS "loginFails" INTEGER NOT NULL DEFAULT 0`,
+  `ALTER TABLE "AdminSetting" ADD COLUMN IF NOT EXISTS "loginLockedUntil" TIMESTAMP(3)`,
 ]
 
 const INDEXES: string[] = [
@@ -218,6 +219,8 @@ const PROBE_SQL = `SELECT (
   AND to_regclass('public."EmailLog"') IS NOT NULL
   AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'License' AND column_name = 'alertSentAt')
   AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'AdminSetting' AND column_name = 'smtpUser')
+  AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'AdminSetting' AND column_name = 'signingKey')
+  AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'AdminSetting' AND column_name = 'loginLockedUntil')
 ) AS ok`
 
 async function attemptBootstrap(): Promise<void> {

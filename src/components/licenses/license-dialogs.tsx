@@ -1,9 +1,7 @@
 'use client'
 
-// ============================================================
 // لوحة التراخيص — نوافذ الحوار
 // إنشاء ترخيص / تجديد / حذف
-// ============================================================
 
 import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -40,6 +38,7 @@ import {
   KeyRound,
   Loader2,
   Mail,
+  RefreshCw,
 } from 'lucide-react'
 import { computeEndDate, durationLabel, LM_UNITS, UNIT_LABELS } from '@/lib/lm-messages'
 import { useToast } from '@/hooks/use-toast'
@@ -57,9 +56,7 @@ import {
 } from './lm-shared'
 import { MaskedKey } from './masked-key'
 
-// ============================================================
 // إنشاء ترخيص جديد
-// ============================================================
 // عميل سابق لتعبئة تلقائية عند إنشاء ترخيص جديد
 interface LmClientOption {
   name: string
@@ -273,7 +270,7 @@ export function CreateLicenseDialog({
                           : 'bg-white/5 text-neutral-400 hover:text-white'
                       }`}
                     >
-                      📁 مشروع قائم
+                      مشروع قائم
                     </button>
                     <button
                       type="button"
@@ -285,7 +282,7 @@ export function CreateLicenseDialog({
                           : 'bg-white/5 text-neutral-400 hover:text-white'
                       }`}
                     >
-                      ✍️ مشروع جديد
+                      مشروع جديد
                     </button>
                   </div>
                 </div>
@@ -325,7 +322,7 @@ export function CreateLicenseDialog({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="border-neutral-800 bg-neutral-900 text-neutral-100">
-                      <SelectItem value="new">✍️ عميل جديد — إدخال يدوي</SelectItem>
+                      <SelectItem value="new">عميل جديد — إدخال يدوي</SelectItem>
                       {clients.map((c, i) => (
                         <SelectItem key={`${c.name}|${c.email ?? ''}`} value={String(i)}>
                           {c.name}
@@ -385,7 +382,7 @@ export function CreateLicenseDialog({
                   {/* ملاحظة: مدى الحياة بنعرض عنصر عرض مش حقل رقم — لأن قيمة "∞" في input من نوع number بترمي تحذير في الكونسول */}
                   {unit === 'lifetime' ? (
                     <div className="flex h-9 items-center gap-2 rounded-md border border-neutral-800 bg-neutral-950 px-3 text-sm text-neutral-400">
-                      ♾️ بلا عدد — مدى الحياة
+                      بلا عدد — مدى الحياة
                     </div>
                   ) : (
                     <Input
@@ -423,7 +420,7 @@ export function CreateLicenseDialog({
                 disabled={busy}
                 className="bg-ax-accent text-ax-btn-text hover:bg-ax-accent-dark font-bold"
               >
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : '🚀 إنشاء الترخيص'}
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : 'إنشاء الترخيص'}
               </Button>
             </DialogFooter>
           </>
@@ -433,9 +430,7 @@ export function CreateLicenseDialog({
   )
 }
 
-// ============================================================
 // تجديد ترخيص
-// ============================================================
 export function RenewDialog({
   license,
   open,
@@ -593,12 +588,10 @@ export function RenewDialog({
 }
 
 function CalendarIcon() {
-  return <span aria-hidden>🔄</span>
+  return <RefreshCw className="h-4 w-4" aria-hidden />
 }
 
-// ============================================================
 // تأكيد حذف ترخيص
-// ============================================================
 export function DeleteLicenseDialog({
   license,
   open,

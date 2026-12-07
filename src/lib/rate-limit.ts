@@ -1,8 +1,4 @@
-// ============================================================
-// AXENTRO — محدد المعدل (Rate Limiter) في الذاكرة
-// حماية من تخمين كلمات المرور وهجمات الفيضان على API التحقق
-// يكفي لمقياس مشاريع Axentro الحالي بدون middleware خارجي
-// ============================================================
+// محدد معدل في الذاكرة لكل IP (طبقة أولى). الحماية الدائمة لتسجيل الدخول في قاعدة البيانات (lm.ts).
 
 type Bucket = { count: number; resetAt: number }
 
@@ -46,7 +42,12 @@ export function resetRateLimit(key: string): void {
 
 /** استخراج IP العميل من ترويسات البروكسي (Vercel / Caddy) */
 export function clientIp(req: Request): string {
+  // ترويسات Vercel لا يمكن للعميل تزويرها، فنقدمها على x-forwarded-for
+  const vercel = req.headers.get('x-vercel-forwarded-for')
+  if (vercel) return vercel.split(',')[0].trim()
+  const real = req.headers.get('x-real-ip')
+  if (real) return real.trim()
   const fwd = req.headers.get('x-forwarded-for')
   if (fwd) return fwd.split(',')[0].trim()
-  return req.headers.get('x-real-ip') ?? 'unknown'
+  return 'unknown'
 }

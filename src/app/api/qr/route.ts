@@ -1,11 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import QRCode from 'qrcode'
 
-// ============================================================
 // GET /api/qr?d=<نص>&s=<حجم> — صورة QR PNG عامة
 // بتُحط في إيميلات النظام (زي QR_IMG في الشيت القديم)
 // افتراضيًا تولّد QR لرابط البراند — تعمل في Gmail وكل العملاء
-// ============================================================
 
 export async function GET(req: NextRequest) {
   try {

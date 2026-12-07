@@ -4,11 +4,9 @@ import { isLmAuthed } from '@/lib/lm-session'
 import { getLmSetting } from '@/lib/lm'
 import { emailStatusInfo, sendTestEmail } from '@/lib/lm-email'
 
-// ============================================================
 // /api/lm/email
 // GET  حالة البريد + آخر سجل إيميلات (للإعدادات)
 // POST { action: 'test' } — إرسال إيميل تجريبي لبريد الإدارة
-// ============================================================
 
 const KIND_LABELS: Record<string, string> = {
   new: 'اشتراك جديد',

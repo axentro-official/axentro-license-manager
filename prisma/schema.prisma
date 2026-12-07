@@ -201,6 +201,9 @@ model AdminSetting {
   smtpPort     Int      @default(465)
   smtpUser     String   @default("") // بريد جوجل المُرسِل
   smtpPass     String   @default("") // App Password مشفّر — مش بيرجع للواجهة أبدًا
+  signingKey   String   @default("") // مفتاح Ed25519 الخاص لتوقيع ردود التحقق — لا يُرسل للواجهة أبدًا
+  loginFails   Int       @default(0) // محاولات دخول فاشلة متتالية (على مستوى كل السيرفرات)
+  loginLockedUntil DateTime? // قفل مؤقت للدخول بعد محاولات فاشلة كثيرة
   updatedAt    DateTime @updatedAt
 }
 

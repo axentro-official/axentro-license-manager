@@ -3,33 +3,23 @@ import { preload } from "react-dom";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
-// الخطوط الرسمية مستضافة محليًا (public/fonts) — بدون اعتماد على Google Fonts
-// تعريفات @font-face و --font-* موجودة في globals.css
 preload("/fonts/cairo-arabic.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
 preload("/fonts/cairo-latin.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
 preload("/fonts/outfit-latin.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
 preload("/fonts/inter-latin.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
 
 export const metadata: Metadata = {
-  title: "Axentro — منصة إدارة الطوابير والتراخيص الذكية",
+  title: "Axentro License Center | منصة إدارة وحماية تراخيص البرامج",
   description:
-    "Axentro: منصة سحابية موحدة تنظّم طوابير العيادات والمختبرات ومكاتب الخدمة (حجز فوري بـ QR، وقت انتظار فعلي، تنبيه ذكي) + لوحة إدارة تراخيص كل مشاريع Axentro بمفتاح موحد وقفل بصمة الجهاز.",
-  keywords: [
-    "Axentro",
-    "إدارة الطوابير",
-    "حجز لحظي",
-    "تذاكر رقمية",
-    "إدارة التراخيص",
-    "تراخيص برامج",
-    "طابور ذكي",
-  ],
+    "منصة Axentro لإدارة تراخيص البرامج وحمايتها: مفاتيح موحدة، ربط كل ترخيص بجهاز واحد، متابعة لحظية للتفعيل، وتنبيهات تجديد تلقائية بالبريد.",
+  applicationName: "Axentro License Center",
   authors: [{ name: "Axentro" }],
+  robots: { index: false, follow: false, nocache: true },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
   viewportFit: "cover",
   themeColor: "#0C0A07",
 };

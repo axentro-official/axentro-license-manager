@@ -1,19 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { isLmAuthed } from '@/lib/lm-session'
+import { isLmAuthed, setLmSession } from '@/lib/lm-session'
+import { getPublicKey } from '@/lib/lm-sign'
 import { getLmSetting, hashPassword, verifyPassword, isDefaultPassword } from '@/lib/lm'
 import { emailStatusInfo, encryptSecret } from '@/lib/lm-email'
 
-// ============================================================
 // /api/lm/settings
 // GET  الإعدادات الحالية
 // PUT  تعديل نسبة التنبيه / بيانات البراند / كلمة المرور
-// ============================================================
 
 export async function GET() {
   if (!(await isLmAuthed())) return NextResponse.json({ error: 'غير مصرح' }, { status: 401 })
   const s = await getLmSetting()
+  let verifyPublicKey = ''
+  try {
+    verifyPublicKey = await getPublicKey()
+  } catch (e) {
+    console.error('[lm/settings] public key unavailable:', e)
+  }
   return NextResponse.json({
+    verifyPublicKey,
     alertPercent: s.alertPercent,
     adminEmail: s.adminEmail,
     brandLink: s.brandLink,
@@ -61,8 +67,11 @@ export async function PUT(req: NextRequest) {
       if (!verifyPassword(current, s.passwordHash))
         return NextResponse.json({ error: 'كلمة المرور الحالية غير صحيحة' }, { status: 401 })
       const next = String(body.newPassword)
-      if (next.length < 6)
-        return NextResponse.json({ error: 'كلمة المرور الجديدة 6 أحرف على الأقل' }, { status: 400 })
+      if (next.length < 10 || !/[A-Za-z]/.test(next) || !/[0-9]/.test(next))
+        return NextResponse.json(
+          { error: 'كلمة المرور الجديدة لازم تكون 10 أحرف على الأقل وفيها حروف وأرقام' },
+          { status: 400 }
+        )
       data.passwordHash = hashPassword(next)
     }
 
@@ -98,6 +107,8 @@ export async function PUT(req: NextRequest) {
     }
 
     await db.adminSetting.update({ where: { id: 'app' }, data })
+    // تغيير كلمة المرور يلغي كل الجلسات القديمة؛ نجدد جلسة الجهاز الحالي فقط
+    if (data.passwordHash) await setLmSession(data.passwordHash)
     return NextResponse.json({ ok: true })
   } catch (e) {
     console.error('[lm/settings] update failed:', e)

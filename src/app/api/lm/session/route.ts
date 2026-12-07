@@ -1,15 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { verifyPassword, getLmSetting, pruneVerifyEvents } from '@/lib/lm'
+import { checkAdminPassword, pruneVerifyEvents } from '@/lib/lm'
 import { setLmSession, clearLmSession, isLmAuthed } from '@/lib/lm-session'
 import { rateLimit, resetRateLimit, sweepIfNeeded, clientIp } from '@/lib/rate-limit'
 
-// ============================================================
 // جلسة لوحة تراخيص Axentro
 // POST   تسجيل دخول (كلمة المرور → كوكي موقّع httpOnly)
 // GET    فحص الجلسة
 // DELETE تسجيل خروج
 // محمي: 5 محاولات دخول كل 10 دقائق لكل IP
-// ============================================================
 
 export async function GET() {
   const authed = await isLmAuthed()
@@ -42,13 +40,17 @@ export async function POST(req: NextRequest) {
     if (!password) {
       return NextResponse.json({ error: 'أدخل كلمة المرور' }, { status: 400 })
     }
-    const setting = await getLmSetting()
-    if (!verifyPassword(password, setting.passwordHash)) {
-      // رسالة عامة لا تكشف أي تفاصيل
+    const check = await checkAdminPassword(password)
+    if (check.lockedMinutes) {
+      return NextResponse.json(
+        { error: `الدخول مقفول مؤقتًا بسبب محاولات خاطئة كثيرة، أعد المحاولة بعد ${check.lockedMinutes} دقيقة` },
+        { status: 429 }
+      )
+    }
+    if (!check.ok) {
       return NextResponse.json({ error: 'كلمة المرور غير صحيحة' }, { status: 401 })
     }
-    await setLmSession()
-    // نجاح الدخول يصفّر عدّاد المحاولات لهذا الـ IP
+    await setLmSession(check.passwordHash)
     resetRateLimit(`lm-login:${clientIp(req)}`)
     return NextResponse.json({ ok: true })
   } catch (e) {

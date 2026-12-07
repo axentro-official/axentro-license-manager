@@ -1,14 +1,12 @@
 import { PrismaClient } from '@prisma/client'
 import { ensureSchema } from '@/lib/bootstrap-schema'
 
-// ============================================================
 // AXENTRO — عميل قاعدة البيانات
 // • الإنتاج (Vercel): Postgres سحابي عبر Neon — الرابط في
 //   DATABASE_URL. عند رابط Neon يتم ضبط إعدادات التجمع تلقائيًا
 //   (pgbouncer + connection_limit) ليناسب بيئة Serverless.
 // • أول تشغيل على قاعدة فارغة: تُنشأ كل الجداول تلقائيًا
 //   (bootstrap-schema) — بدون أي خطوة يدوية.
-// ============================================================
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined

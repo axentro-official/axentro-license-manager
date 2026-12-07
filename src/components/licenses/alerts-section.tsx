@@ -1,9 +1,7 @@
 'use client'
 
-// ============================================================
 // لوحة التراخيص — مركز التنبيهات
 // التراخيص القاربة على الانتهاء + المنتهية (للتواصل والتجديد)
-// ============================================================
 
 import { useCallback, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -56,7 +54,7 @@ export default function AlertsSection({ refreshKey }: { refreshKey: number }) {
           method: 'PATCH',
           body: JSON.stringify({ action: 'markAlerted' }),
         }).catch(() => undefined)
-        toast({ title: `نُسخت رسالة ${kind === 'warning' ? 'التنبيه' : 'الانتهاء'} لـ ${l.clientName} ✅` })
+        toast({ title: `نُسخت رسالة ${kind === 'warning' ? 'التنبيه' : 'الانتهاء'} لـ ${l.clientName}` })
       })
       .catch(() => toast({ title: 'تعذر النسخ', variant: 'destructive' }))
   }
@@ -86,7 +84,7 @@ export default function AlertsSection({ refreshKey }: { refreshKey: number }) {
               {(data?.expiring.length ?? 0) === 0 ? (
                 <p className="py-6 text-center text-sm text-neutral-400">
                   <BellRing className="mx-auto mb-2 h-8 w-8 text-neutral-400" />
-                  مفيش تنبيهات حاليًا — كله تحت السيطرة ✨
+                  مفيش تنبيهات حاليًا — كله تحت السيطرة
                 </p>
               ) : (
                 data!.expiring.map((l) => (
@@ -144,7 +142,7 @@ export default function AlertsSection({ refreshKey }: { refreshKey: number }) {
             </CardHeader>
             <CardContent className="space-y-2">
               {(data?.expired.length ?? 0) === 0 ? (
-                <p className="py-6 text-center text-sm text-neutral-400">مفيش تراخيص منتهية 👌</p>
+                <p className="py-6 text-center text-sm text-neutral-400">مفيش تراخيص منتهية</p>
               ) : (
                 data!.expired.map((l) => (
                   <div

@@ -1,12 +1,10 @@
 'use client'
 
-// ============================================================
 // AXENTRO® License Manager — صفحة تفاصيل الترخيص المستقلة
 // بديل القائمة المنبثقة: صفحة كاملة فيها كل شيء بشكل مريح ومنظم
 // • المفتاح + الإجراءات • بيانات الترخيص • بيانات الجهاز (آخر تحقق)
 // • سجل التحققات (اتصالات برنامج العميل) • سجل النشاط (إجراءاتك أنت)
 // • رسالة العميل الجاهزة
-// ============================================================
 
 import { useCallback, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -82,7 +80,6 @@ function langName(code: string | null): string {
   }
 }
 
-// ============================================================
 export default function LicenseDetailsView({
   id,
   onBack,
@@ -232,14 +229,14 @@ export default function LicenseDetailsView({
           disabled={license.durationUnit === 'lifetime'}
           className="bg-ax-accent font-bold text-ax-btn-text hover:bg-ax-accent-dark"
         >
-          🔄 تجديد
+          تجديد
         </Button>
         {license.status === 'Active' ? (
           <Button
             size="sm"
             variant="outline"
             disabled={busy}
-            onClick={() => void patch('suspend', '🛑 تم إيقاف الترخيص')}
+            onClick={() => void patch('suspend', 'تم إيقاف الترخيص')}
             className="border-orange-500/30 text-orange-400 hover:bg-orange-500/10"
           >
             <Ban className="h-4 w-4" /> إيقاف
@@ -249,7 +246,7 @@ export default function LicenseDetailsView({
             size="sm"
             variant="outline"
             disabled={busy || license.status === 'Expired'}
-            onClick={() => void patch('activate', '✅ تم تفعيل الترخيص')}
+            onClick={() => void patch('activate', 'تم تفعيل الترخيص')}
             className="border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"
           >
             <CheckCircle2 className="h-4 w-4" /> تفعيل
@@ -285,7 +282,7 @@ export default function LicenseDetailsView({
               <Row label="المشروع" value={license.projectName} />
               <Row label="المدة" value={license.durationText} />
               <Row label="البداية" value={fmtDT(license.startDate)} />
-              <Row label="الانتهاء" value={license.endDate ? fmtDT(license.endDate) : 'غير محدود ♾️'} />
+              <Row label="الانتهاء" value={license.endDate ? fmtDT(license.endDate) : 'مدى الحياة'} />
               {license.endDate ? <Row label="المتبقي" value={leftText(license)} /> : null}
               {license.notes ? <Row label="ملاحظات" value={license.notes} /> : null}
               {license.alertSentAt ? (
@@ -409,7 +406,7 @@ export default function LicenseDetailsView({
                           <MapPin className="h-3 w-3" /> {[ev.city, ev.country].filter(Boolean).join('، ')}
                         </span>
                       ) : (
-                        <span>📍 موقع غير معروف</span>
+                        <span>موقع غير معروف</span>
                       )}
                       {ev.ip ? <InfoChip ltr icon={Network}>{ev.ip}</InfoChip> : null}
                       {ev.tz ? <InfoChip ltr icon={Clock}>{ev.tz}</InfoChip> : null}
@@ -499,9 +496,7 @@ export default function LicenseDetailsView({
   )
 }
 
-// ============================================================
 // مكونات صغيرة داخلية
-// ============================================================
 
 function Section({
   title,
@@ -615,24 +610,24 @@ function VerifyResultBadge({ result }: { result: string }) {
   if (result === 'active')
     return (
       <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
-        ✅ تحقق ناجح
+        تحقق ناجح
       </span>
     )
   if (result === 'locked')
     return (
       <span className="inline-flex items-center gap-1 rounded-full border border-red-500/30 bg-red-500/10 px-2 py-0.5 text-[10px] font-bold text-red-400">
-        🔒 جهاز آخر
+        جهاز آخر
       </span>
     )
   if (result === 'suspended')
     return (
       <span className="inline-flex items-center gap-1 rounded-full border border-orange-500/30 bg-orange-500/10 px-2 py-0.5 text-[10px] font-bold text-orange-400">
-        ⛔ موقوف
+        موقوف
       </span>
     )
   return (
     <span className="inline-flex items-center gap-1 rounded-full border border-red-500/30 bg-red-500/10 px-2 py-0.5 text-[10px] font-bold text-red-400">
-      🛑 منتهي
+      منتهي
     </span>
   )
 }
