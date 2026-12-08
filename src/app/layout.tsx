@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { preload } from "react-dom";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
+import ConsoleNotice from "@/components/axentro/console-notice";
 
 preload("/fonts/cairo-arabic.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
 preload("/fonts/cairo-latin.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
@@ -34,6 +35,7 @@ export default function RootLayout({
       <body className="font-sans antialiased bg-background text-foreground">
         {children}
         <Toaster />
+        <ConsoleNotice />
       </body>
     </html>
   );
